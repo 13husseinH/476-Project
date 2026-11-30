@@ -113,6 +113,7 @@ classDiagram
         -_form : dict
         -_listing : CarListing
         +errors : dict
+        -_text(name : str) str
         +build_details() void
         +build_location() void
         +build_price() void

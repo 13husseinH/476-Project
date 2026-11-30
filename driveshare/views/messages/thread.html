@@ -1,0 +1,29 @@
+{# one conversation: me and one other person, about one car #}
+{% extends "base.html" %}
+
+{% block title %}{{ other.full_name }} | Messages | DriveShare{% endblock %}
+
+{% block content %}
+<section class="form-card form-card--wide">
+  <h1>{{ other.full_name }}</h1>
+  <p class="muted">About the <a href="{{ url_for('listings.detail', car_id=car.id) }}">{{ car.year }} {{ car.model }}</a></p>
+
+  <div class="thread">
+    {% for m in messages %}
+      <div class="bubble {{ 'bubble--mine' if m.sender_id == g.user.id }}">
+        <p>{{ m.body }}</p>
+        <span class="muted small">{{ m.created_at | local_time }}</span>
+      </div>
+    {% else %}
+      <p class="muted">No messages yet. Say hi!</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="{{ url_for('messages.conversation', car_id=car.id, other_id=other.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="body">Message</label>
+    <textarea id="body" name="body" rows="3" maxlength="2000" required></textarea>
+    <button type="submit" class="button">Send</button>
+  </form>
+</section>
+{% endblock %}

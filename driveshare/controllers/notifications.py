@@ -8,6 +8,13 @@ from ..models import notification
 bp = Blueprint("notifications", __name__)
 
 
+@bp.app_context_processor
+def unread_badge():
+    """Makes `unread_count` available in every template, for the number next to Notifications in the nav."""
+    user = g.get("user")
+    return {"unread_count": notification.unread_count(user["id"]) if user else 0}
+
+
 @bp.route("/notifications")
 @login_required
 def list_notifications():

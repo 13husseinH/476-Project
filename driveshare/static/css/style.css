@@ -341,3 +341,34 @@ body {
 
 .notification-list li.unread { border-left: 4px solid var(--accent); }
 .notification-list a { color: var(--ink); }
+
+/* ---- messages + nav badge ---- */
+
+.badge {
+  display: inline-block;
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.nav-right { flex-wrap: wrap; justify-content: flex-end; }
+
+.button--secondary { background: #eef2fd; color: var(--accent); }
+
+.thread { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+
+.bubble {
+  max-width: 75%;
+  background: #f1f3f7;
+  border-radius: 12px;
+  padding: 0.5rem 0.8rem;
+  align-self: flex-start;
+}
+
+/* my own messages on the right, like every chat app */
+.bubble--mine { background: #e3ebff; align-self: flex-end; }
+.bubble p { margin: 0 0 0.2rem; white-space: pre-wrap; }

@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..auth_session import login_required
 from ..models import booking as booking_model
 from ..models import car as car_model
+from ..models import notification
 from ..patterns.observer import WatchedCar
 from ..patterns.proxy import PaymentError, PaymentProxy
 from ..filters import money
@@ -20,9 +21,24 @@ def expire_stale_requests():
     if request.endpoint == "static":
         return  # CSS/JS requests don't need to touch the DB
     expired = booking_model.expire_stale()
+    for row in expired:
+        _tell_renter(booking_model.get(row["id"]), "expired because the owner didn't answer in time")
     # an expired request frees its dates, so let the car's watchers know
     for car_id in {row["car_id"] for row in expired}:
         WatchedCar.load(car_id).availability_opened()
+
+
+def _car_title(booking):
+    return f"{booking['year']} {booking['model']}"
+
+
+def _tell_renter(booking, what_happened):
+    """One place for the 'your booking was ___' notifications."""
+    notification.add(
+        booking["renter_id"],
+        f"Your booking for the {_car_title(booking)} ({booking['start_date']} to {booking['end_date']}) {what_happened}.",
+        url_for("bookings.my_bookings"),
+    )
 
 
 @bp.route("/cars/<int:car_id>/book", methods=["POST"])
@@ -52,6 +68,11 @@ def request_booking(car_id):
         except booking_model.DatesTakenError:
             error = "Someone already has those dates. Try different ones."
         else:
+            notification.add(
+                car["owner_id"],
+                f"{g.user['full_name']} wants to book your {car['year']} {car['model']} from {start} to {end}.",
+                url_for("bookings.my_bookings"),
+            )
             flash("Request sent! The owner has 24 hours to respond.")
             return redirect(url_for("bookings.my_bookings"))
 
@@ -83,8 +104,9 @@ def _owners_booking_or_abort(booking_id):
 @bp.route("/bookings/<int:booking_id>/confirm", methods=["POST"])
 @login_required
 def confirm(booking_id):
-    _owners_booking_or_abort(booking_id)
+    booking = _owners_booking_or_abort(booking_id)
     if booking_model.change_status(booking_id, "pending", "confirmed"):
+        _tell_renter(booking, "was confirmed. You can pay for it on your bookings page")
         flash("Booking confirmed.")
     else:
         flash("That request isn't pending anymore (it may have expired).", "error")
@@ -96,6 +118,7 @@ def confirm(booking_id):
 def decline(booking_id):
     booking = _owners_booking_or_abort(booking_id)
     if booking_model.change_status(booking_id, "pending", "declined"):
+        _tell_renter(booking, "was declined")
         WatchedCar.load(booking["car_id"]).availability_opened()
         flash("Request declined.")
     else:

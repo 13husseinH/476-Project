@@ -7,6 +7,7 @@
 DROP TABLE IF EXISTS recovery_lockouts;
 DROP TABLE IF EXISTS password_reset_tokens;
 DROP TABLE IF EXISTS security_answers;
+DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS watches;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS payments;
@@ -181,3 +182,18 @@ CREATE TABLE watches (
     created_at         TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
     UNIQUE (car_id, renter_id)
 );
+
+-- owner <-> renter messages, always about a specific car. A "conversation"
+-- is just every message between the same two people about the same car.
+CREATE TABLE messages (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    car_id       INTEGER NOT NULL REFERENCES cars(id) ON DELETE CASCADE,
+    sender_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body         TEXT    NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+    created_at   TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    CHECK (sender_id != recipient_id)
+);
+
+CREATE INDEX idx_messages_sender ON messages (sender_id);
+CREATE INDEX idx_messages_recipient ON messages (recipient_id);

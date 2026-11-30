@@ -1,0 +1,23 @@
+{# list of conversations, newest first, with a preview of the last message #}
+{% extends "base.html" %}
+
+{% block title %}Messages | DriveShare{% endblock %}
+
+{% block content %}
+<h1>Messages</h1>
+{% if conversations %}
+  <ul class="notification-list">
+    {% for c in conversations %}
+      <li>
+        <a href="{{ url_for('messages.conversation', car_id=c.car_id, other_id=c.other_id) }}">
+          <strong>{{ c.other_name }}</strong> &middot; {{ c.year }} {{ c.model }}<br>
+          <span class="muted">{{ "You: " if c.sender_id == g.user.id }}{{ c.body | truncate(80) }}</span>
+        </a>
+        <span class="muted small">{{ c.created_at | local_time }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">No messages yet. You can message an owner from any car's page.</p>
+{% endif %}
+{% endblock %}

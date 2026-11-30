@@ -14,6 +14,14 @@
       {% if b.status == 'pending' %}<div class="muted small">expires {{ b.expires_at | local_time }}</div>{% endif %}
     </td>
     <td class="actions">
+      {% if b.payment_id %}
+        <span class="status status--confirmed">paid</span>
+      {% elif not as_owner and b.status == 'confirmed' %}
+        <form method="post" action="{{ url_for('bookings.pay', booking_id=b.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="button button--small">Pay {{ b.total_cents | money }}</button>
+        </form>
+      {% endif %}
       {% if as_owner and b.status == 'pending' %}
         <form method="post" action="{{ url_for('bookings.confirm', booking_id=b.id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -8,6 +8,8 @@ erDiagram
     users ||--o{ bookings : "rents"
     bookings ||--o| payments : "paid by"
     users ||--o{ notifications : "receives"
+    users ||--o{ watches : "watches"
+    cars ||--o{ watches : "watched by"
     users ||--|{ security_answers : "sets 3"
     users ||--o{ password_reset_tokens : "requests"
     users ||--o| recovery_lockouts : "may have"
@@ -66,6 +68,13 @@ erDiagram
         TEXT link
         TEXT created_at
         TEXT read_at
+    }
+    watches {
+        INTEGER id PK
+        INTEGER car_id FK
+        INTEGER renter_id FK
+        INTEGER target_price_cents
+        TEXT created_at
     }
     security_answers {
         INTEGER user_id PK,FK
@@ -173,6 +182,18 @@ In-app notifications shown on the notifications page.
 | `link` | TEXT | Optional page to open |
 | `created_at` | TEXT | UTC |
 | `read_at` | TEXT | UTC. NULL until seen |
+
+## watches
+
+Renters watching a car. Each row becomes an observer of that car.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | Primary key |
+| `car_id` | INTEGER | → `cars.id`. Unique together with `renter_id` |
+| `renter_id` | INTEGER | → `users.id` |
+| `target_price_cents` | INTEGER | Optional. NULL means any price drop |
+| `created_at` | TEXT | UTC |
 
 ## security_answers
 

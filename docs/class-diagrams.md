@@ -231,3 +231,45 @@ classDiagram
 ```
 
 The "Pay $X" button only talks to `PaymentProxy`, which checks that the user is logged in, is the renter on a confirmed and unpaid booking, and has enough balance. Only then does it create `RealPaymentService` and pass the call through, which moves the money and notifies both sides.
+
+## Observer
+
+```mermaid
+classDiagram
+    class Subject {
+        <<interface>>
+        +register_observer(observer : Observer)* void
+        +remove_observer(observer : Observer)* void
+        +notify_observers()* void
+    }
+    class Observer {
+        <<interface>>
+        +update(subject : Subject)* void
+    }
+    class WatchedCar {
+        +car_id : int
+        +title : str
+        +daily_price_cents : int
+        +previous_price_cents : int
+        +last_change : str
+        -_observers : list~Observer~
+        +load(car_id : int)$ WatchedCar
+        +register_observer(observer : Observer) void
+        +remove_observer(observer : Observer) void
+        +notify_observers() void
+        +set_price(new_price_cents : int) void
+        +add_availability(start, end) void
+        +availability_opened() void
+    }
+    class RenterWatcher {
+        +renter_id : int
+        +target_price_cents : int
+        +update(subject : Subject) void
+        -_price_hit_target(subject) bool
+    }
+    Subject <|.. WatchedCar
+    Observer <|.. RenterWatcher
+    WatchedCar o-- "*" Observer : _observers
+```
+
+`WatchedCar` is the subject: changing a car's price or opening up dates goes through it, and it calls `update()` on every `RenterWatcher` loaded from the watches table. Each watcher decides whether its renter cares (a price drop to their target, or new availability) and sends them a notification.

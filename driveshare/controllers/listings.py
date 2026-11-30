@@ -5,7 +5,9 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..auth_session import login_required
 from ..models import booking as booking_model
 from ..models import car as car_model
+from ..models import watch as watch_model
 from ..patterns.builder import VEHICLE_TYPES, FormListingBuilder, ListingDirector
+from ..patterns.observer import WatchedCar
 from ..timeutil import today_utc
 from ..validation import parse_date, parse_dollars
 
@@ -55,6 +57,7 @@ def detail(car_id):
         car=car,
         availability=car_model.list_availability(car_id),
         booked=booking_model.booked_ranges(car_id),
+        watch=watch_model.get(car_id, g.user["id"]) if g.user else None,
         # dates carried over from search, to pre-fill the booking form
         start=request.args.get("start", ""),
         end=request.args.get("end", ""),
@@ -77,7 +80,8 @@ def update_price(car_id):
     price = parse_dollars(request.form.get("daily_price"))
     if price is None:
         return _edit_with_error(car, "Enter a daily price, like 45 or 45.50.")
-    car_model.update_price(car_id, price)
+    # through the Subject, so anyone watching this car hears about it
+    WatchedCar.load(car_id).set_price(price)
     flash("Price updated.")
     return redirect(url_for("listings.edit", car_id=car_id))
 
@@ -92,7 +96,7 @@ def add_availability(car_id):
         return _edit_with_error(car, "Pick a start date and a later end date.")
     if start < today_utc():
         return _edit_with_error(car, "Availability can't start in the past.")
-    car_model.add_availability(car_id, start, end)
+    WatchedCar.load(car_id).add_availability(start, end)
     flash("Availability added.")
     return redirect(url_for("listings.edit", car_id=car_id))
 

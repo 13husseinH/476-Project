@@ -1,10 +1,9 @@
 # Database Schema
 
-Hussein, Mohammad Hider Ahmad, Mohamed Alhmood
-
 ```mermaid
 erDiagram
     users ||--o{ cars : "owns"
+    cars ||--o{ car_availability : "is available"
     users ||--|{ security_answers : "sets 3"
     users ||--o{ password_reset_tokens : "requests"
     users ||--o| recovery_lockouts : "may have"
@@ -25,8 +24,17 @@ erDiagram
         TEXT vehicle_type
         TEXT pickup_location
         INTEGER daily_price_cents
+        TEXT color
+        INTEGER seats
+        TEXT description
         TEXT created_at
         TEXT updated_at
+    }
+    car_availability {
+        INTEGER id PK
+        INTEGER car_id FK
+        TEXT start_date
+        TEXT end_date
     }
     security_answers {
         INTEGER user_id PK,FK
@@ -76,8 +84,22 @@ One row per listed car.
 | `vehicle_type` | TEXT | sedan, suv, truck, coupe, minivan, or convertible |
 | `pickup_location` | TEXT | Indexed for search |
 | `daily_price_cents` | INTEGER | In cents, above 0 |
+| `color` | TEXT | Optional |
+| `seats` | INTEGER | Optional, 1–15 |
+| `description` | TEXT | Optional |
 | `created_at` | TEXT | UTC |
 | `updated_at` | TEXT | UTC |
+
+## car_availability
+
+Date ranges when an owner's car can be rented.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | Primary key |
+| `car_id` | INTEGER | → `cars.id`, deleted with the car |
+| `start_date` | TEXT | `YYYY-MM-DD` |
+| `end_date` | TEXT | `YYYY-MM-DD`, exclusive, after `start_date` |
 
 ## security_answers
 

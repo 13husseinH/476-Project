@@ -1,8 +1,7 @@
 """Demo data so the app has something to show right after setup.
 
 Every demo account uses the same password (DEMO_PASSWORD) so anyone on the
-team can log in as any of them during the presentation. When a feature lands
-(availability, bookings, reviews...), add its demo rows here too.
+team can log in as any of them during the presentation.
 """
 
 from datetime import timedelta
@@ -10,6 +9,8 @@ from functools import lru_cache
 
 from werkzeug.security import generate_password_hash
 
+from .models import car as car_model
+from .patterns.builder import ListingDirector, SeedListingBuilder
 from .security_questions import hash_answer
 from .timeutil import to_utc_string, utc_now
 
@@ -37,15 +38,26 @@ RENTERS = [
     ("Leah Kim", "leah.renter@example.com", 150_000),
 ]
 
-# (owner email, model, year, mileage, type, pickup location, daily price in cents)
+# (owner email, listing spec). Extras are optional on purpose, so the demo
+# shows listings with and without them.
 CARS = [
-    ("ava.owner@example.com", "Toyota Camry", 2021, 34_500, "sedan", "Dearborn, MI", 4_500),
-    ("ava.owner@example.com", "Honda CR-V", 2022, 18_200, "suv", "Dearborn, MI", 6_200),
-    ("marcus.owner@example.com", "Ford F-150", 2020, 51_000, "truck", "Detroit, MI", 8_500),
-    ("marcus.owner@example.com", "Chevrolet Malibu", 2019, 62_300, "sedan", "Detroit, MI", 3_900),
-    ("marcus.owner@example.com", "Chrysler Pacifica", 2021, 40_100, "minivan", "Detroit, MI", 7_400),
-    ("priya.owner@example.com", "Ford Mustang", 2022, 12_800, "convertible", "Ann Arbor, MI", 9_900),
-    ("priya.owner@example.com", "Tesla Model 3", 2023, 9_600, "sedan", "Ann Arbor, MI", 8_900),
+    ("ava.owner@example.com", {"model": "Toyota Camry", "year": 2021, "mileage": 34_500, "type": "sedan",
+                               "location": "Dearborn, MI", "price_cents": 4_500, "color": "Silver", "seats": 5}),
+    ("ava.owner@example.com", {"model": "Honda CR-V", "year": 2022, "mileage": 18_200, "type": "suv",
+                               "location": "Dearborn, MI", "price_cents": 6_200,
+                               "description": "Roomy and great on gas. Bike rack available."}),
+    ("marcus.owner@example.com", {"model": "Ford F-150", "year": 2020, "mileage": 51_000, "type": "truck",
+                                  "location": "Detroit, MI", "price_cents": 8_500, "color": "Black"}),
+    ("marcus.owner@example.com", {"model": "Chevrolet Malibu", "year": 2019, "mileage": 62_300, "type": "sedan",
+                                  "location": "Detroit, MI", "price_cents": 3_900}),
+    ("marcus.owner@example.com", {"model": "Chrysler Pacifica", "year": 2021, "mileage": 40_100, "type": "minivan",
+                                  "location": "Detroit, MI", "price_cents": 7_400, "seats": 7,
+                                  "description": "Perfect for family trips."}),
+    ("priya.owner@example.com", {"model": "Ford Mustang", "year": 2022, "mileage": 12_800, "type": "convertible",
+                                 "location": "Ann Arbor, MI", "price_cents": 9_900, "color": "Red", "seats": 4}),
+    ("priya.owner@example.com", {"model": "Tesla Model 3", "year": 2023, "mileage": 9_600, "type": "sedan",
+                                 "location": "Ann Arbor, MI", "price_cents": 8_900, "color": "White",
+                                 "description": "Autopilot, home charger at pickup."}),
 ]
 
 
@@ -80,11 +92,10 @@ def seed_database(conn):
                 (cur.lastrowid, position, question, answer_hash),
             )
 
-    for i, (owner_email, model, year, mileage, vtype, location, price) in enumerate(CARS):
-        stamp = to_utc_string(start + timedelta(days=1, hours=i))
-        conn.execute(
-            "INSERT INTO cars (owner_id, model, year, mileage, vehicle_type, pickup_location,"
-            " daily_price_cents, created_at, updated_at)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (user_ids[owner_email], model, year, mileage, vtype, location, price, stamp, stamp),
-        )
+    # demo cars go through the same Builder + Director as the "list a car"
+    # form, just with a different concrete builder
+    director = ListingDirector()
+    for owner_email, spec in CARS:
+        builder = SeedListingBuilder(user_ids[owner_email], spec)
+        director.construct(builder)
+        car_model.create_listing(builder.get_result())

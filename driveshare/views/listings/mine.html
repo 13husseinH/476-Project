@@ -1,0 +1,29 @@
+{# owner's own listings, each with a link to edit it #}
+{% extends "base.html" %}
+
+{% block title %}My cars | DriveShare{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>My cars</h1>
+  <a class="button" href="{{ url_for('listings.new_car') }}">List a car</a>
+</div>
+
+{% if cars %}
+  <ul class="car-grid">
+    {% for car in cars %}
+      <li class="car-card">
+        <div class="car-card__header">
+          <h3><a href="{{ url_for('listings.detail', car_id=car.id) }}">{{ car.year }} {{ car.model }}</a></h3>
+          <span class="tag">{{ car.vehicle_type }}</span>
+        </div>
+        <p class="price">{{ car.daily_price_cents | money }} <span>/ day</span></p>
+        <p class="muted">{{ car.pickup_location }}</p>
+        <a href="{{ url_for('listings.edit', car_id=car.id) }}">Edit price &amp; availability</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">You haven't listed any cars yet.</p>
+{% endif %}
+{% endblock %}

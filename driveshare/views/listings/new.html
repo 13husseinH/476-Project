@@ -1,0 +1,83 @@
+{# "list a car" form. FormListingBuilder reads these field names. #}
+{% extends "base.html" %}
+
+{% block title %}List a car | DriveShare{% endblock %}
+
+{% macro field_error(name) %}
+  {% if errors.get(name) %}<p class="field-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<section class="form-card form-card--wide">
+  <h1>List your car</h1>
+
+  <form method="post" action="{{ url_for('listings.new_car') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="model">Make and model</label>
+    <input id="model" name="model" value="{{ form.get('model', '') }}" placeholder="Toyota Camry" required>
+    {{ field_error('model') }}
+
+    <div class="row">
+      <div>
+        <label for="year">Year</label>
+        <input id="year" name="year" type="number" value="{{ form.get('year', '') }}" required>
+        {{ field_error('year') }}
+      </div>
+      <div>
+        <label for="mileage">Mileage</label>
+        <input id="mileage" name="mileage" type="number" min="0" value="{{ form.get('mileage', '') }}" required>
+        {{ field_error('mileage') }}
+      </div>
+    </div>
+
+    <label for="vehicle_type">Type</label>
+    <select id="vehicle_type" name="vehicle_type" required>
+      <option value="">Choose...</option>
+      {% for t in vehicle_types %}
+        <option value="{{ t }}" {% if form.get('vehicle_type') == t %}selected{% endif %}>{{ t | title }}</option>
+      {% endfor %}
+    </select>
+    {{ field_error('vehicle_type') }}
+
+    <label for="pickup_location">Pickup location</label>
+    <input id="pickup_location" name="pickup_location" value="{{ form.get('pickup_location', '') }}" placeholder="Dearborn, MI" required>
+    {{ field_error('pickup_location') }}
+
+    <label for="daily_price">Daily price ($)</label>
+    <input id="daily_price" name="daily_price" inputmode="decimal" value="{{ form.get('daily_price', '') }}" placeholder="45.00" required>
+    {{ field_error('daily_price') }}
+
+    <div class="row">
+      <div>
+        <label for="available_from">Available from</label>
+        <input id="available_from" name="available_from" type="date" value="{{ form.get('available_from', '') }}" required>
+      </div>
+      <div>
+        <label for="available_until">Until</label>
+        <input id="available_until" name="available_until" type="date" value="{{ form.get('available_until', '') }}" required>
+      </div>
+    </div>
+    {{ field_error('availability') }}
+
+    <fieldset>
+      <legend>Optional</legend>
+      <div class="row">
+        <div>
+          <label for="color">Color</label>
+          <input id="color" name="color" value="{{ form.get('color', '') }}">
+        </div>
+        <div>
+          <label for="seats">Seats</label>
+          <input id="seats" name="seats" type="number" min="1" max="15" value="{{ form.get('seats', '') }}">
+          {{ field_error('seats') }}
+        </div>
+      </div>
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3">{{ form.get('description', '') }}</textarea>
+    </fieldset>
+
+    <button type="submit" class="button">List car</button>
+  </form>
+</section>
+{% endblock %}

@@ -49,6 +49,7 @@ def _validate_registration(form):
 
 @bp.route("/register", methods=["GET", "POST"])
 def register():
+    """Sign-up form. On success it creates the account and logs them straight in."""
     if g.user:
         return redirect(url_for("auth.account"))
 
@@ -73,6 +74,7 @@ def register():
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
+    """Email + password. Sends them back to whatever page sent them here (if it's ours)."""
     next_url = request.values.get("next", "")
     if g.user:
         return redirect(next_url if is_safe_next(next_url) else url_for("auth.account"))
@@ -98,6 +100,7 @@ def login():
 
 @bp.route("/logout", methods=["POST"])
 def logout():
+    """Kill the session and head home."""
     # POST only: a GET logout could be triggered by any <img> tag on another site
     log_out()
     return redirect(url_for("home.index"))
@@ -106,5 +109,6 @@ def logout():
 @bp.route("/account")
 @login_required
 def account():
+    """Your own profile: name, balance, and which security questions you picked."""
     questions = user_model.get_security_questions(g.user["id"])
     return render_template("account.html", questions=questions)

@@ -24,9 +24,10 @@ class RecoveryHandler(ABC):
     """Base class for the three recovery steps. Knows who's next, and not much else."""
 
     def __init__(self):
-        # protected, like `protected PurchaseHandler successor` in the slides.
-        # Python doesn't enforce it, but the underscore tells everyone to keep
-        # out unless they're a subclass.
+        # starts unlinked, and the client connects the handlers afterwards.
+        # The underscore is our "protected", like `protected PurchaseHandler
+        # successor` in the slides. Python won't enforce it, but it tells
+        # everyone to keep out unless they're a subclass.
         self._successor = None
 
     def set_successor(self, successor):

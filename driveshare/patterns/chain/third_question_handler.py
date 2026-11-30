@@ -12,6 +12,7 @@ class ThirdQuestionHandler(RecoveryHandler):
     QUESTION_POSITION = 3
 
     def handle_request(self, request):
+        """Answer 3 right? Then approve the request and mint a reset token."""
         if request.user is None:
             return self._fail(request, "unknown_email")
 

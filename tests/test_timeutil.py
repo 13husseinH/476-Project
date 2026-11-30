@@ -1,3 +1,5 @@
+"""UTC helpers. If these drift, every timestamp in the app does too."""
+
 from datetime import datetime, timedelta, timezone
 
 import pytest

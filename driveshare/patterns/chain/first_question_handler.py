@@ -12,6 +12,7 @@ class FirstQuestionHandler(RecoveryHandler):
     QUESTION_POSITION = 1
 
     def handle_request(self, request):
+        """Account exists? Not locked? Answer 1 right? Any no stops the chain here."""
         user = user_model.get_by_email(request.email)
         if user is None:
             return self._fail(request, "unknown_email")

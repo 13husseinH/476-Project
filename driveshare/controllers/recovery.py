@@ -25,6 +25,7 @@ UNKNOWN_EMAIL_MSG = "We couldn't find an account with that email."
 
 
 def _email_page(error=None, locked_until=None, email=""):
+    """Render step 1 (the email form), with an error or lock notice if there is one."""
     # locked_until goes to the template as a UTC string, and the local_time
     # filter shows it in the viewer's own timezone
     return render_template(
@@ -36,6 +37,7 @@ def _email_page(error=None, locked_until=None, email=""):
 
 
 def _questions_page(user, email, error=None, attempts_left=None):
+    """Render step 2 with this user's 3 questions. Never pre-fills old answers."""
     return render_template(
         "recovery/questions.html",
         questions=user_model.get_security_questions(user["id"]),

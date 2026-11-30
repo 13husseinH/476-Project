@@ -1,3 +1,5 @@
+"""The demo data loads and is usable (the presentation depends on it)."""
+
 from werkzeug.security import check_password_hash
 
 from driveshare import seed

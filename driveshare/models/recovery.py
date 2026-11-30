@@ -71,6 +71,7 @@ def clear_failures(user_id):
 
 
 def _hash_token(raw_token):
+    """Fingerprint of a reset token. That's what we store and look up by."""
     # plain SHA-256 is fine here, unlike passwords. The token is 32 random
     # bytes, so there's nothing to brute-force, and slow hashing would only slow us down.
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()

@@ -10,7 +10,7 @@ from ..timeutil import now_string
 
 
 class EmailTakenError(Exception):
-    pass
+    """Raised when signup hits an email that's already registered, so the form can say so nicely."""
 
 
 def create_user(full_name, email, password, security_qa, balance_cents=0):
@@ -45,10 +45,12 @@ def create_user(full_name, email, password, security_qa, balance_cents=0):
 
 
 def get_by_id(user_id):
+    """The full user row, or None. Used on every request to load whoever's logged in."""
     return get_db().execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
 
 
 def get_by_email(email):
+    """Lookup for login and password recovery."""
     # the column is COLLATE NOCASE, so this matches regardless of case
     return get_db().execute("SELECT * FROM users WHERE email = ?", (email.strip(),)).fetchone()
 

@@ -29,10 +29,12 @@ def ctx(app):
 
 
 def _user_id(db, email=EMAIL):
+    """Look up a seeded user's id by email."""
     return db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()["id"]
 
 
 def _token_count(db):
+    """How many reset tokens exist, used or not. Proves failed attempts don't mint any."""
     return db.execute("SELECT COUNT(*) FROM password_reset_tokens").fetchone()[0]
 
 
@@ -158,6 +160,7 @@ def _get_reset_url(client):
     return location
 
 
+# submit the new-password form on a reset link
 def _reset(client, url, password="BrandNewPass1"):
     return client.post(url, data={"password": password, "confirm_password": password})
 

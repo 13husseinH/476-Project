@@ -7,6 +7,7 @@ import pytest
 from driveshare.timeutil import now_string
 
 
+# raw insert that skips the app code, so we're testing the DB constraints themselves
 def _insert_user(db, email="new@example.com", created_at=None, balance=0):
     db.execute(
         "INSERT INTO users (full_name, email, password_hash, balance_cents, created_at)"

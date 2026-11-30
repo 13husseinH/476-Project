@@ -59,6 +59,7 @@ def log_in(user_id):
 
 
 def log_out():
+    """End this browser's session on the server and drop its cookie."""
     token = session.get(SESSION_KEY)
     if token:
         SessionManager.get_instance().end_session(token)
@@ -70,6 +71,7 @@ def log_out():
 def login_required(view):
     """Decorator for pages that need a logged-in user. Sends others to login, then back."""
 
+    # functools.wraps keeps the view's real name, which Flask needs for url_for
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
         if g.user is None:
@@ -116,6 +118,7 @@ def csrf_token():
 
 
 def init_app(app):
+    """Hook the session check and CSRF check into every request."""
     # order matters: we need to know who's logged in before checking their token
     app.before_request(load_logged_in_user)
     app.before_request(check_csrf)

@@ -11,6 +11,7 @@ class SecondQuestionHandler(RecoveryHandler):
     QUESTION_POSITION = 2
 
     def handle_request(self, request):
+        """Answer 2 right? Then on to handler 3."""
         # guard in case someone wires the chain up in the wrong order. Without
         # a user from handler 1 there's nothing to check the answer against.
         if request.user is None:

@@ -7,6 +7,7 @@ from driveshare.security_questions import QUESTIONS, check_answer
 
 
 def _registration(**overrides):
+    """A valid sign-up form. Tests override just the field they want to break."""
     data = {
         "full_name": "Test Renter",
         "email": "new.renter@example.com",
@@ -24,6 +25,7 @@ def _registration(**overrides):
 
 
 def _csrf(html):
+    """Pull the CSRF token out of a rendered page, like the browser would submit it."""
     return re.search(r'name="csrf_token" value="([^"]*)"', html).group(1)
 
 

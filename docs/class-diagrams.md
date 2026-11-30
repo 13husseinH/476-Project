@@ -1,7 +1,5 @@
 # Class Diagrams
 
-Hussein, Mohammad Hider Ahmad, Mohamed Alhmood
-
 ## Singleton
 
 ```mermaid
@@ -94,3 +92,63 @@ classDiagram
 ```
 
 Password recovery passes a `RecoveryRequest` down three separate handlers, one per security question, and any wrong answer stops it. Handler 1 also checks that the account exists and isn't locked, and handler 3 approves the request and issues the single-use reset token.
+
+## Builder
+
+```mermaid
+classDiagram
+    class ListingDirector {
+        +construct(builder : ListingBuilder) void
+    }
+    class ListingBuilder {
+        <<abstract>>
+        +build_details()* void
+        +build_location()* void
+        +build_price()* void
+        +build_availability()* void
+        +build_extras()* void
+        +get_result()* CarListing
+    }
+    class FormListingBuilder {
+        -_form : dict
+        -_listing : CarListing
+        +errors : dict
+        +build_details() void
+        +build_location() void
+        +build_price() void
+        +build_availability() void
+        +build_extras() void
+        +get_result() CarListing
+    }
+    class SeedListingBuilder {
+        -_spec : dict
+        -_listing : CarListing
+        +build_details() void
+        +build_location() void
+        +build_price() void
+        +build_availability() void
+        +build_extras() void
+        +get_result() CarListing
+    }
+    class CarListing {
+        +owner_id : int
+        +model : str
+        +year : int
+        +mileage : int
+        +vehicle_type : str
+        +pickup_location : str
+        +daily_price_cents : int
+        +color : str
+        +seats : int
+        +description : str
+        +availability : list
+        +add_availability(start, end) void
+    }
+    ListingDirector o-- ListingBuilder : uses
+    ListingBuilder <|-- FormListingBuilder
+    ListingBuilder <|-- SeedListingBuilder
+    FormListingBuilder ..> CarListing : builds
+    SeedListingBuilder ..> CarListing : builds
+```
+
+`ListingDirector` runs the same build steps in the same order on any `ListingBuilder`. `FormListingBuilder` builds a `CarListing` from the owner's form, and `SeedListingBuilder` builds the demo cars. The optional parts (color, seats, description) are only filled in when they're provided.

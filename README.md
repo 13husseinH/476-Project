@@ -1,7 +1,5 @@
 # DriveShare
 
-A peer-to-peer car rental platform for CIS 476.
-
 ## Team
 
 | Name | GitHub |
@@ -47,7 +45,7 @@ python run.py
 
 Then open http://127.0.0.1:5050. The database gets created and filled with demo data on the first run.
 
-**Reset the database** (wipes everything and reloads the demo data):
+To wipe the database and reload the demo data:
 
 ```
 python -m flask --app driveshare reset-db

@@ -81,3 +81,30 @@ def delete_availability(car_id, availability_id):
         db.execute(
             "DELETE FROM car_availability WHERE id = ? AND car_id = ?", (availability_id, car_id)
         )
+
+
+def search(location=None, start=None, end=None, vehicle_type=None, max_price_cents=None):
+    """Cars matching whatever filters were given. Any filter left as None is skipped.
+
+    With dates, the car needs one availability range that covers the whole
+    trip. Two ranges that happen to touch don't count, which keeps it simple.
+    """
+    sql = f"{_CAR_SELECT} WHERE 1 = 1"
+    params = []
+    if location:
+        sql += " AND cars.pickup_location LIKE ?"
+        params.append(f"%{location}%")
+    if vehicle_type:
+        sql += " AND cars.vehicle_type = ?"
+        params.append(vehicle_type)
+    if max_price_cents:
+        sql += " AND cars.daily_price_cents <= ?"
+        params.append(max_price_cents)
+    if start and end:
+        sql += (
+            " AND EXISTS (SELECT 1 FROM car_availability a"
+            " WHERE a.car_id = cars.id AND a.start_date <= ? AND a.end_date >= ?)"
+        )
+        params += [start.isoformat(), end.isoformat()]
+    sql += " ORDER BY cars.daily_price_cents, cars.id"
+    return get_db().execute(sql, params).fetchall()

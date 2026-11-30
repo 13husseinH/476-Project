@@ -1,0 +1,5 @@
+# store text files with LF so Windows and Mac teammates get clean diffs
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

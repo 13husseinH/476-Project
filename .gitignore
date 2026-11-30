@@ -1,0 +1,23 @@
+# Professor's course files: local reference only, not ours to redistribute
+reference/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local app data / secrets
+instance/
+*.db
+*.sqlite3
+.env
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

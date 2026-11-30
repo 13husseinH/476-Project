@@ -133,3 +133,12 @@ def reset_password_with_token(raw_token, new_password):
         )
         db.execute("DELETE FROM recovery_lockouts WHERE user_id = ?", (user_id,))
     return user_id
+
+
+def attempts_left(user_id):
+    """How many wrong tries are left before the lock kicks in, so the page can warn people."""
+    row = get_db().execute(
+        "SELECT failed_attempts FROM recovery_lockouts WHERE user_id = ?", (user_id,)
+    ).fetchone()
+    used = row["failed_attempts"] if row else 0
+    return MAX_FAILED_ATTEMPTS - used

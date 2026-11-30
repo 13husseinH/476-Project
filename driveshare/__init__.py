@@ -35,9 +35,10 @@ def create_app(test_config=None):
     errors.register(app)
     auth_session.init_app(app)
 
-    from .controllers import auth, home
+    from .controllers import auth, home, recovery
 
     app.register_blueprint(home.bp)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(recovery.bp)
 
     return app

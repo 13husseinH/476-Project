@@ -88,7 +88,12 @@ def login():
             log_in(user["id"])
             return redirect(next_url if is_safe_next(next_url) else url_for("auth.account"))
 
-    return render_template("auth/login.html", error=error, email=request.form.get("email", ""), next_url=next_url)
+    # set by the reset-password page. A query param instead of flash(), because
+    # flash() would write to the session and give this anonymous visitor a cookie.
+    notice = "Password updated. Log in with your new password." if request.args.get("reset") == "1" else None
+    return render_template(
+        "auth/login.html", error=error, notice=notice, email=request.form.get("email", ""), next_url=next_url
+    )
 
 
 @bp.route("/logout", methods=["POST"])

@@ -39,6 +39,7 @@
     {% if g.user and g.user.id == car.owner_id %}
       <a class="button" href="{{ url_for('listings.edit', car_id=car.id) }}">Edit price &amp; availability</a>
     {% elif g.user %}
+      <a class="button button--secondary" href="{{ url_for('messages.conversation', car_id=car.id, other_id=car.owner_id) }}">Message {{ car.owner_name }}</a>
       <form method="post" action="{{ url_for('bookings.request_booking', car_id=car.id) }}" class="side-card">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h2>Request to book</h2>

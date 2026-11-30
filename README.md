@@ -17,7 +17,7 @@ Each of us presents the patterns we own.
 
 | Pattern | Where it's used | Branch | Owner |
 |---|---|---|---|
-| Singleton | User session manager | `feature/auth-singleton` | Hussein |
+| Singleton | User session manager (`driveshare/patterns/singleton/`) | `feature/auth-singleton` | Hussein |
 | Chain of Responsibility | Password recovery (one handler per security question) | `feature/password-recovery-chain` | Hussein |
 | Builder | Building car listings with optional attributes | `feature/listing-builder` | Mohamed Alhmood |
 | Observer | Notifying renters about watched cars | `feature/watchlist-observer` | Mohamed Alhmood |
@@ -84,7 +84,15 @@ Every demo account uses the password **`DriveShare123!`**.
 | Sam Nguyen | `sam.renter@example.com` | Renter |
 | Leah Kim | `leah.renter@example.com` | Renter |
 
-Logging in arrives with `feature/auth-singleton`. The demo data lives in `driveshare/seed.py` and grows as features land.
+All demo accounts have the same security questions (answers aren't case-sensitive):
+
+| Question | Answer |
+|---|---|
+| What was the name of your first pet? | `buddy` |
+| What city were you born in? | `dearborn` |
+| What was the make of your first car? | `honda` |
+
+The demo data lives in `driveshare/seed.py` and grows as features land.
 
 ## Project layout
 
@@ -111,7 +119,8 @@ docs/                   class diagrams, DB schema, screenshots
 
 - **UTC everywhere.** The DB only accepts `YYYY-MM-DDTHH:MM:SSZ`. Use `timeutil.now_string()` and never `datetime.now()`. The browser shows local time.
 - **Money in cents.** Store and calculate integer cents, and format with the `money` template filter.
-- **No session for anonymous visitors.** Public pages must not write to `session`, so bots never get a cookie.
+- **No session for anonymous visitors.** Only `log_in()` creates a session. Public pages must not write to `session`, so bots never get a cookie.
+- **POST forms need `{{ csrf_token() }}`.** Add it as a hidden field in every form, or logged-in users get a 400.
 - **Friendly errors.** Unexpected exceptions are logged and show a styled 500 page (JSON for `/api/...`).
 
 ## Docs
@@ -120,9 +129,9 @@ docs/                   class diagrams, DB schema, screenshots
 - [Database schema](docs/db-schema.md)
 - [Screenshots](docs/screenshots/)
 
-| Home | Error page |
-|---|---|
-| ![Home page](docs/screenshots/home.png) | ![404 page](docs/screenshots/error-404.png) |
+| Home | Log in | Error page |
+|---|---|---|
+| ![Home page](docs/screenshots/home.png) | ![Log in page](docs/screenshots/login.png) | ![404 page](docs/screenshots/error-404.png) |
 
 ## Workflow
 

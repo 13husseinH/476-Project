@@ -19,6 +19,7 @@ The source of truth is [`driveshare/schema.sql`](../driveshare/schema.sql).
 ```mermaid
 erDiagram
     users ||--o{ cars : "owns"
+    users ||--|{ security_answers : "sets 3"
     users {
         INTEGER id PK
         TEXT full_name
@@ -38,6 +39,12 @@ erDiagram
         INTEGER daily_price_cents
         TEXT created_at
         TEXT updated_at
+    }
+    security_answers {
+        INTEGER user_id PK,FK
+        INTEGER position PK
+        TEXT question
+        TEXT answer_hash
     }
 ```
 
@@ -74,3 +81,22 @@ added in `feature/listing-builder`.
 | `updated_at` | TEXT | UTC timestamp. Bumped on price/availability changes. |
 
 **Indexes:** `idx_cars_location (pickup_location)` for search, and `idx_cars_owner (owner_id)` for "my listings".
+
+## `security_answers`
+
+The 3 security questions each user picks at registration. These are used by the
+password-recovery chain (`feature/password-recovery-chain`), where each handler checks one position.
+
+| Column | Type | Notes |
+|---|---|---|
+| `user_id` | INTEGER FK → `users.id` | `ON DELETE CASCADE`. |
+| `position` | INTEGER | 1, 2, or 3. `CHECK` enforces the range. |
+| `question` | TEXT | Question text, picked from the fixed list in `security_questions.py`. |
+| `answer_hash` | TEXT | Werkzeug hash of the answer after lowercasing, trimming, and collapsing spaces, so "  Buddy " matches "buddy". |
+
+**Keys:** primary key `(user_id, position)`, plus `UNIQUE (user_id, question)` so nobody can pick the same question twice.
+
+## Sessions (not a table)
+
+Login sessions aren't stored in the DB. They live in memory in the `SessionManager` Singleton,
+so restarting the server logs everyone out. The browser cookie only holds a random token.

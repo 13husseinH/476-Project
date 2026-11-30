@@ -10,9 +10,10 @@
 <body>
   <header class="site-header">
     <a class="brand" href="{{ url_for('home.index') }}">DriveShare</a>
-    {# more nav links get added as each feature branch lands #}
     <nav class="nav-right">
       {% if g.user %}
+        <a href="{{ url_for('listings.new_car') }}">List a car</a>
+        <a href="{{ url_for('listings.my_cars') }}">My cars</a>
         <a href="{{ url_for('auth.account') }}">{{ g.user.full_name }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

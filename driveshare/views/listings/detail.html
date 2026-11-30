@@ -1,0 +1,37 @@
+{# public car page: details and when it's available #}
+{% extends "base.html" %}
+
+{% block title %}{{ car.year }} {{ car.model }} | DriveShare{% endblock %}
+
+{% block content %}
+<section class="detail">
+  <div class="detail__main">
+    <span class="tag">{{ car.vehicle_type }}</span>
+    <h1>{{ car.year }} {{ car.model }}</h1>
+    <p class="price">{{ car.daily_price_cents | money }} <span>/ day</span></p>
+    <p class="muted">Pickup in {{ car.pickup_location }} &middot; Listed by {{ car.owner_name }}</p>
+
+    <dl class="details">
+      <dt>Mileage</dt><dd>{{ "{:,}".format(car.mileage) }} mi</dd>
+      {% if car.color %}<dt>Color</dt><dd>{{ car.color }}</dd>{% endif %}
+      {% if car.seats %}<dt>Seats</dt><dd>{{ car.seats }}</dd>{% endif %}
+    </dl>
+    {% if car.description %}<p>{{ car.description }}</p>{% endif %}
+
+    <h2>Available</h2>
+    {% if availability %}
+      <ul class="plain-list">
+        {% for a in availability %}<li>{{ a.start_date }} to {{ a.end_date }}</li>{% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No upcoming availability.</p>
+    {% endif %}
+  </div>
+
+  <aside class="detail__side">
+    {% if g.user and g.user.id == car.owner_id %}
+      <a class="button" href="{{ url_for('listings.edit', car_id=car.id) }}">Edit price &amp; availability</a>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

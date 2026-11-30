@@ -68,3 +68,12 @@ def get_security_questions(user_id):
         (user_id,),
     ).fetchall()
     return [(r["position"], r["question"]) for r in rows]
+
+
+def get_answer_hash(user_id, position):
+    """Hashed answer for one question (1-3). Each recovery handler fetches only its own."""
+    row = get_db().execute(
+        "SELECT answer_hash FROM security_answers WHERE user_id = ? AND position = ?",
+        (user_id, position),
+    ).fetchone()
+    return row["answer_hash"] if row else None

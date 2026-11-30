@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Rent cars from people near you</h1>
+  <p>DriveShare connects car owners with renters. List your car, or find one for the weekend.</p>
+</section>
+
+<h2>Recently listed</h2>
+{% if cars %}
+  <ul class="car-grid">
+    {% for car in cars %}
+      <li class="car-card">
+        <div class="car-card__header">
+          <h3>{{ car.year }} {{ car.model }}</h3>
+          <span class="tag">{{ car.vehicle_type }}</span>
+        </div>
+        <p class="price">{{ car.daily_price_cents | money }} <span>/ day</span></p>
+        <p class="muted">{{ car.pickup_location }} &middot; {{ "{:,}".format(car.mileage) }} mi</p>
+        <p class="muted small">Listed by {{ car.owner_name }} on {{ car.created_at | local_time }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">No cars listed yet.</p>
+{% endif %}
+{% endblock %}

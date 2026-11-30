@@ -1,0 +1,36 @@
+-- DriveShare schema. Rebuild with: python -m flask --app driveshare reset-db
+-- Conventions:
+--   * money is INTEGER cents (no float rounding issues)
+--   * timestamps are UTC text like '2026-11-30T21:15:00Z', and the CHECKs
+--     below reject anything else so a local time can't sneak in
+-- Feature branches add their tables here and document them in docs/db-schema.md.
+
+DROP TABLE IF EXISTS cars;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name     TEXT    NOT NULL,
+    -- NOCASE so Ava@Example.com and ava@example.com count as the same account
+    email         TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT    NOT NULL,
+    balance_cents INTEGER NOT NULL DEFAULT 0 CHECK (balance_cents >= 0),
+    created_at    TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z')
+);
+
+CREATE TABLE cars (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id          INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    model             TEXT    NOT NULL,
+    year              INTEGER NOT NULL CHECK (year BETWEEN 1950 AND 2100),
+    mileage           INTEGER NOT NULL CHECK (mileage >= 0),
+    vehicle_type      TEXT    NOT NULL CHECK (vehicle_type IN ('sedan', 'suv', 'truck', 'coupe', 'minivan', 'convertible')),
+    pickup_location   TEXT    NOT NULL,
+    daily_price_cents INTEGER NOT NULL CHECK (daily_price_cents > 0),
+    created_at        TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    updated_at        TEXT    NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z')
+);
+
+-- search will filter on location a lot, and owners list their own cars
+CREATE INDEX idx_cars_location ON cars (pickup_location);
+CREATE INDEX idx_cars_owner ON cars (owner_id);

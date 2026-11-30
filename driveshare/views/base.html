@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DriveShare{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home.index') }}">DriveShare</a>
+    {# nav links get added as each feature branch lands #}
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    CIS 476 term project &middot; Hussein, Mohammad Hider Ahmad, Mohamed Alhmood
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/time.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

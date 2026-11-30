@@ -19,5 +19,6 @@ def local_time(utc_string):
 
 
 def register(app):
+    """Make the filters available in every template."""
     app.add_template_filter(money)
     app.add_template_filter(local_time)

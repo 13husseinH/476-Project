@@ -18,12 +18,14 @@ FRIENDLY_MESSAGES = {
 
 
 def _wants_json():
+    """API routes and fetch() calls asking for JSON get JSON errors instead of a page."""
     return request.path.startswith("/api/") or (
         request.accept_mimetypes.best == "application/json"
     )
 
 
 def _respond(status, title):
+    """Build the error response, as a page or JSON depending on who asked."""
     message = FRIENDLY_MESSAGES.get(status)
     if message is None:
         # unlisted 4xx is still the client's problem, not a server crash
@@ -55,5 +57,7 @@ def handle_unexpected_error(err):
 
 
 def register(app):
+    # the more specific HTTPException handler wins for 404s and friends.
+    # Everything else falls through to the catch-all.
     app.register_error_handler(HTTPException, handle_http_error)
     app.register_error_handler(Exception, handle_unexpected_error)

@@ -5,6 +5,8 @@
 --     below reject anything else so a local time can't sneak in
 -- Feature branches add their tables here and document them in docs/db-schema.md.
 
+DROP TABLE IF EXISTS recovery_lockouts;
+DROP TABLE IF EXISTS password_reset_tokens;
 DROP TABLE IF EXISTS security_answers;
 DROP TABLE IF EXISTS cars;
 DROP TABLE IF EXISTS users;
@@ -47,4 +49,25 @@ CREATE TABLE security_answers (
     PRIMARY KEY (user_id, position),
     -- same question twice would make the 3-step recovery pointless
     UNIQUE (user_id, question)
+);
+
+-- issued by the last handler in the recovery chain once all 3 answers check out.
+-- we only keep a hash of the token: if the DB leaked, nobody could use the
+-- stored values to reset passwords.
+CREATE TABLE password_reset_tokens (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash  TEXT    NOT NULL UNIQUE,
+    created_at  TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    expires_at  TEXT    NOT NULL CHECK (expires_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    -- NULL until the token gets used. Set once, which is what makes it single-use.
+    used_at     TEXT    CHECK (used_at IS NULL OR used_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z')
+);
+
+-- wrong-answer counter for password recovery. Hit the limit and recovery
+-- is locked for that account for a while, so nobody can guess answers forever.
+CREATE TABLE recovery_lockouts (
+    user_id         INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    failed_attempts INTEGER NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
+    locked_until    TEXT    CHECK (locked_until IS NULL OR locked_until GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z')
 );

@@ -53,6 +53,8 @@ class SessionManager:
     _construction_key = object()
 
     def __init__(self, key=None):
+        # the 'private constructor'. Only get_instance() knows the key, so
+        # SessionManager() from anywhere else blows up on purpose.
         if key is not SessionManager._construction_key:
             raise RuntimeError("SessionManager is a Singleton, use SessionManager.get_instance()")
         self._sessions = {}  # token -> UserSession
@@ -117,6 +119,7 @@ class SessionManager:
                 del self._sessions[token]
 
     def active_count(self):
+        """How many people are logged in right now. Mostly for tests."""
         with self._lock:
             return len(self._sessions)
 

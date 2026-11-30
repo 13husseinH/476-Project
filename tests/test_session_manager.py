@@ -27,6 +27,7 @@ def test_same_instance_across_threads():
         seen = []
         start = threading.Barrier(16)
 
+        # each thread asks for the instance at the same moment
         def grab():
             start.wait()  # line all the threads up so they really do hit get_instance together
             seen.append(SessionManager.get_instance())

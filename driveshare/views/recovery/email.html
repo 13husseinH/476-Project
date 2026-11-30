@@ -1,0 +1,30 @@
+{# forgot password, step 1: just the email. The questions page comes next. #}
+{% extends "base.html" %}
+
+{% block title %}Forgot password | DriveShare{% endblock %}
+
+{% block content %}
+<section class="form-card">
+  <h1>Forgot your password?</h1>
+  <p class="muted">Enter your email and we'll ask you the 3 security questions you set when you signed up.</p>
+
+  {% if locked_until %}
+    <p class="form-error" role="alert">
+      Too many wrong answers. Password recovery for this account is locked until {{ locked_until | local_time }}.
+    </p>
+  {% elif error %}
+    <p class="form-error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('recovery.forgot_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ email }}" autocomplete="email" required autofocus>
+
+    <button type="submit" class="button">Continue</button>
+  </form>
+
+  <p class="muted small"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+</section>
+{% endblock %}

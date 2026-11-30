@@ -26,9 +26,10 @@ def normalize_answer(answer):
 
 
 def hash_answer(answer):
-    # hashed like a password: these answers are basically backup passwords
+    """Normalize, then hash, the same way we treat a password. These answers are basically backup passwords."""
     return generate_password_hash(normalize_answer(answer))
 
 
 def check_answer(answer_hash, answer):
+    """Normalize the guess the same way, or "Buddy" wouldn't match "buddy"."""
     return check_password_hash(answer_hash, normalize_answer(answer))

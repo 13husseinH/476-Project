@@ -37,6 +37,7 @@ def test_api_404_returns_json(client):
 def test_unexpected_error_shows_friendly_500(make_app):
     app = make_app()
 
+    # throwaway route that always crashes, to see what the user gets
     @app.route("/boom")
     def boom():
         raise RuntimeError("kaboom")
@@ -50,6 +51,7 @@ def test_unexpected_error_shows_friendly_500(make_app):
 def test_unexpected_api_error_returns_json(make_app):
     app = make_app()
 
+    # same idea, but on an /api/ path so we should get JSON back
     @app.route("/api/boom")
     def api_boom():
         raise RuntimeError("kaboom")

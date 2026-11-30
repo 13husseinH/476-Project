@@ -25,6 +25,7 @@ def connect(path):
 
 
 def close_db(_error=None):
+    """Runs at the end of every request, even after an error, so connections don't pile up."""
     conn = g.pop("db", None)
     if conn is not None:
         conn.close()
@@ -65,5 +66,6 @@ def reset_db_command(no_seed):
 
 
 def init_app(app):
+    """Register the cleanup hook and the reset-db command with the app."""
     app.teardown_appcontext(close_db)
     app.cli.add_command(reset_db_command)

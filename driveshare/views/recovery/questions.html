@@ -1,0 +1,36 @@
+{# forgot password, step 2: the 3 questions. The answers go through the recovery chain. #}
+{% extends "base.html" %}
+
+{% block title %}Security questions | DriveShare{% endblock %}
+
+{% block content %}
+<section class="form-card form-card--wide">
+  <h1>Answer your security questions</h1>
+  <p class="muted">Answers aren't case-sensitive.</p>
+
+  {% if error %}
+    <p class="form-error" role="alert">
+      {{ error }}
+      {% if attempts_left is not none %}
+        {{ attempts_left }} {{ "try" if attempts_left == 1 else "tries" }} left before recovery is locked for a while.
+      {% endif %}
+    </p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('recovery.check_answers') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {# carried along in the form because there's no session to keep it in #}
+    <input type="hidden" name="email" value="{{ email }}">
+
+    {% for position, question in questions %}
+      <label for="answer_{{ position }}">{{ question }}</label>
+      {# answers are never filled back in after a wrong try, since they're basically passwords #}
+      <input id="answer_{{ position }}" name="answer_{{ position }}" autocomplete="off" required>
+    {% endfor %}
+
+    <button type="submit" class="button">Check answers</button>
+  </form>
+
+  <p class="muted small"><a href="{{ url_for('recovery.forgot_password') }}">Use a different email</a></p>
+</section>
+{% endblock %}

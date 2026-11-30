@@ -10,6 +10,8 @@ erDiagram
     users ||--o{ notifications : "receives"
     users ||--o{ watches : "watches"
     cars ||--o{ watches : "watched by"
+    users ||--o{ messages : "sends"
+    cars ||--o{ messages : "is about"
     users ||--|{ security_answers : "sets 3"
     users ||--o{ password_reset_tokens : "requests"
     users ||--o| recovery_lockouts : "may have"
@@ -74,6 +76,14 @@ erDiagram
         INTEGER car_id FK
         INTEGER renter_id FK
         INTEGER target_price_cents
+        TEXT created_at
+    }
+    messages {
+        INTEGER id PK
+        INTEGER car_id FK
+        INTEGER sender_id FK
+        INTEGER recipient_id FK
+        TEXT body
         TEXT created_at
     }
     security_answers {
@@ -193,6 +203,19 @@ Renters watching a car. Each row becomes an observer of that car.
 | `car_id` | INTEGER | → `cars.id`. Unique together with `renter_id` |
 | `renter_id` | INTEGER | → `users.id` |
 | `target_price_cents` | INTEGER | Optional. NULL means any price drop |
+| `created_at` | TEXT | UTC |
+
+## messages
+
+Owner–renter messages about a car, allowed before any booking exists.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | Primary key |
+| `car_id` | INTEGER | → `cars.id` |
+| `sender_id` | INTEGER | → `users.id` |
+| `recipient_id` | INTEGER | → `users.id`, can't be the sender |
+| `body` | TEXT | 1–2000 characters |
 | `created_at` | TEXT | UTC |
 
 ## security_answers

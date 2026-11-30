@@ -7,6 +7,7 @@
 DROP TABLE IF EXISTS recovery_lockouts;
 DROP TABLE IF EXISTS password_reset_tokens;
 DROP TABLE IF EXISTS security_answers;
+DROP TABLE IF EXISTS watches;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS bookings;
@@ -168,3 +169,15 @@ CREATE TABLE notifications (
 );
 
 CREATE INDEX idx_notifications_user ON notifications (user_id, read_at);
+
+-- a renter watching a car. These rows are the Observer pattern's observer list,
+-- kept in the DB so watches survive a server restart. target_price_cents is
+-- optional: without it, any price drop counts.
+CREATE TABLE watches (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    car_id             INTEGER NOT NULL REFERENCES cars(id) ON DELETE CASCADE,
+    renter_id          INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    target_price_cents INTEGER CHECK (target_price_cents IS NULL OR target_price_cents > 0),
+    created_at         TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    UNIQUE (car_id, renter_id)
+);

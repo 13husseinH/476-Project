@@ -6,12 +6,22 @@ team can log in as any of them during the presentation. When a feature lands
 """
 
 from datetime import timedelta
+from functools import lru_cache
 
 from werkzeug.security import generate_password_hash
 
+from .security_questions import hash_answer
 from .timeutil import to_utc_string, utc_now
 
 DEMO_PASSWORD = "DriveShare123!"
+
+# every demo account gets the same 3 questions/answers so password recovery
+# is easy to demo. Answers aren't case-sensitive.
+DEMO_SECURITY_QA = [
+    ("What was the name of your first pet?", "buddy"),
+    ("What city were you born in?", "dearborn"),
+    ("What was the make of your first car?", "honda"),
+]
 
 # (full_name, email, starting balance in cents)
 OWNERS = [
@@ -39,11 +49,19 @@ CARS = [
 ]
 
 
+@lru_cache(maxsize=None)
+def _demo_hashes():
+    """Hash the demo password and answers once per process and reuse them.
+
+    scrypt is slow on purpose. Hashing 4 values for each of 6 users made
+    reset-db laggy, and the test suite (which reseeds for every test) crawl.
+    """
+    return generate_password_hash(DEMO_PASSWORD), [hash_answer(a) for _, a in DEMO_SECURITY_QA]
+
+
 def seed_database(conn):
     """Insert the demo users and cars. Expects freshly created, empty tables."""
-    # hash once and reuse: scrypt is slow on purpose, and doing it six
-    # times made reset-db noticeably laggy
-    password_hash = generate_password_hash(DEMO_PASSWORD)
+    password_hash, answer_hashes = _demo_hashes()
 
     # stagger created_at a bit so "newest first" lists have a real order
     start = utc_now() - timedelta(days=30)
@@ -56,6 +74,11 @@ def seed_database(conn):
             (name, email, password_hash, balance, to_utc_string(start + timedelta(hours=i))),
         )
         user_ids[email] = cur.lastrowid
+        for position, ((question, _), answer_hash) in enumerate(zip(DEMO_SECURITY_QA, answer_hashes), start=1):
+            conn.execute(
+                "INSERT INTO security_answers (user_id, position, question, answer_hash) VALUES (?, ?, ?, ?)",
+                (cur.lastrowid, position, question, answer_hash),
+            )
 
     for i, (owner_email, model, year, mileage, vtype, location, price) in enumerate(CARS):
         stamp = to_utc_string(start + timedelta(days=1, hours=i))

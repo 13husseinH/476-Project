@@ -9,10 +9,25 @@
 <body>
   <header class="site-header">
     <a class="brand" href="{{ url_for('home.index') }}">DriveShare</a>
-    {# nav links get added as each feature branch lands #}
+    {# more nav links get added as each feature branch lands #}
+    <nav class="nav-right">
+      {% if g.user %}
+        <a href="{{ url_for('auth.account') }}">{{ g.user.full_name }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="button button--small" href="{{ url_for('auth.register') }}">Sign up</a>
+      {% endif %}
+    </nav>
   </header>
 
   <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 

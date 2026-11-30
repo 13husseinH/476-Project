@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up | DriveShare{% endblock %}
+
+{# small helper so every field shows its own error the same way #}
+{% macro field_error(name) %}
+  {% if errors.get(name) %}<p class="field-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<section class="form-card form-card--wide">
+  <h1>Create your account</h1>
+
+  <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="full_name">Full name</label>
+    <input id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" autocomplete="name" required>
+    {{ field_error('full_name') }}
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" autocomplete="email" required>
+    {{ field_error('email') }}
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+    {{ field_error('password') }}
+
+    <label for="confirm_password">Confirm password</label>
+    <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+    {{ field_error('confirm_password') }}
+
+    <fieldset>
+      <legend>Security questions</legend>
+      <p class="muted small">You'll answer these if you ever forget your password. Answers aren't case-sensitive.</p>
+      {{ field_error('questions') }}
+
+      {% for i in [1, 2, 3] %}
+        <div class="qa-row">
+          <label for="question_{{ i }}">Question {{ i }}</label>
+          <select id="question_{{ i }}" name="question_{{ i }}" required>
+            <option value="">Choose a question...</option>
+            {% for q in questions %}
+              <option value="{{ q }}" {% if form.get('question_' ~ i) == q %}selected{% endif %}>{{ q }}</option>
+            {% endfor %}
+          </select>
+          {{ field_error('question_' ~ i) }}
+
+          <label for="answer_{{ i }}">Answer</label>
+          <input id="answer_{{ i }}" name="answer_{{ i }}" autocomplete="off" required>
+          {{ field_error('answer_' ~ i) }}
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <button type="submit" class="button">Create account</button>
+  </form>
+
+  <p class="muted small">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

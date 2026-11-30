@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..auth_session import login_required
 from ..models import booking as booking_model
 from ..models import car as car_model
+from ..patterns.observer import WatchedCar
 from ..patterns.proxy import PaymentError, PaymentProxy
 from ..filters import money
 from ..timeutil import today_utc
@@ -18,7 +19,10 @@ def expire_stale_requests():
     """Clean up lapsed requests before any page reads booking data, so nothing ever shows a stale 'pending'."""
     if request.endpoint == "static":
         return  # CSS/JS requests don't need to touch the DB
-    booking_model.expire_stale()
+    expired = booking_model.expire_stale()
+    # an expired request frees its dates, so let the car's watchers know
+    for car_id in {row["car_id"] for row in expired}:
+        WatchedCar.load(car_id).availability_opened()
 
 
 @bp.route("/cars/<int:car_id>/book", methods=["POST"])
@@ -90,8 +94,9 @@ def confirm(booking_id):
 @bp.route("/bookings/<int:booking_id>/decline", methods=["POST"])
 @login_required
 def decline(booking_id):
-    _owners_booking_or_abort(booking_id)
+    booking = _owners_booking_or_abort(booking_id)
     if booking_model.change_status(booking_id, "pending", "declined"):
+        WatchedCar.load(booking["car_id"]).availability_opened()
         flash("Request declined.")
     else:
         flash("That request isn't pending anymore.", "error")

@@ -1,0 +1,31 @@
+{# cars the renter is watching, current price next to their target #}
+{% extends "base.html" %}
+
+{% block title %}Watchlist | DriveShare{% endblock %}
+
+{% block content %}
+<h1>Watchlist</h1>
+{% if watches %}
+  <table class="table">
+    <thead><tr><th>Car</th><th>Location</th><th>Price now</th><th>Your target</th><th></th></tr></thead>
+    <tbody>
+      {% for w in watches %}
+        <tr>
+          <td><a href="{{ url_for('listings.detail', car_id=w.car_id) }}">{{ w.year }} {{ w.model }}</a></td>
+          <td>{{ w.pickup_location }}</td>
+          <td>{{ w.daily_price_cents | money }}</td>
+          <td>{{ w.target_price_cents | money if w.target_price_cents else "Any drop" }}</td>
+          <td>
+            <form method="post" action="{{ url_for('watchlist.unwatch', car_id=w.car_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-button">Stop watching</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="muted">You're not watching any cars. Open a car's page and hit "Watch".</p>
+{% endif %}
+{% endblock %}

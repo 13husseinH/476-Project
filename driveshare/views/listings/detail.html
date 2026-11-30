@@ -48,6 +48,23 @@
         <input id="end_date" name="end_date" type="date" value="{{ end }}" required>
         <button type="submit" class="button">Request booking</button>
       </form>
+
+      {# watch form: optional target price, or any drop if left blank #}
+      <form method="post" action="{{ url_for('watchlist.watch', car_id=car.id) }}" class="side-card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h2>{{ "Watching" if watch else "Watch this car" }}</h2>
+        <p class="muted small">Get notified when new dates open up or the price drops.</p>
+        <label for="target_price">Target price per day ($, optional)</label>
+        <input id="target_price" name="target_price" inputmode="decimal"
+               value="{{ '%.2f' % (watch.target_price_cents / 100) if watch and watch.target_price_cents else '' }}">
+        <button type="submit" class="button">{{ "Update" if watch else "Watch" }}</button>
+      </form>
+      {% if watch %}
+        <form method="post" action="{{ url_for('watchlist.unwatch', car_id=car.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Stop watching</button>
+        </form>
+      {% endif %}
     {% else %}
       <a class="button" href="{{ url_for('auth.login', next=request.full_path) }}">Log in to book</a>
     {% endif %}

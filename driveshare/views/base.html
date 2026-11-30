@@ -16,6 +16,7 @@
         <a href="{{ url_for('listings.new_car') }}">List a car</a>
         <a href="{{ url_for('listings.my_cars') }}">My cars</a>
         <a href="{{ url_for('bookings.my_bookings') }}">Bookings</a>
+        <a href="{{ url_for('watchlist.my_watchlist') }}">Watchlist</a>
         <a href="{{ url_for('notifications.list_notifications') }}">Notifications</a>
         <a href="{{ url_for('auth.account') }}">{{ g.user.full_name }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">

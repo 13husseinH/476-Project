@@ -26,11 +26,30 @@
     {% else %}
       <p class="muted">No upcoming availability.</p>
     {% endif %}
+
+    {% if booked %}
+      <h2>Already booked</h2>
+      <ul class="plain-list">
+        {% for b in booked %}<li>{{ b.start_date }} to {{ b.end_date }}</li>{% endfor %}
+      </ul>
+    {% endif %}
   </div>
 
   <aside class="detail__side">
     {% if g.user and g.user.id == car.owner_id %}
       <a class="button" href="{{ url_for('listings.edit', car_id=car.id) }}">Edit price &amp; availability</a>
+    {% elif g.user %}
+      <form method="post" action="{{ url_for('bookings.request_booking', car_id=car.id) }}" class="side-card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h2>Request to book</h2>
+        <label for="start_date">Pick up</label>
+        <input id="start_date" name="start_date" type="date" value="{{ start }}" required>
+        <label for="end_date">Return</label>
+        <input id="end_date" name="end_date" type="date" value="{{ end }}" required>
+        <button type="submit" class="button">Request booking</button>
+      </form>
+    {% else %}
+      <a class="button" href="{{ url_for('auth.login', next=request.full_path) }}">Log in to book</a>
     {% endif %}
   </aside>
 </section>

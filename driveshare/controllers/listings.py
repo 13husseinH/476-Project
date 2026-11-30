@@ -3,6 +3,7 @@
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from ..auth_session import login_required
+from ..models import booking as booking_model
 from ..models import car as car_model
 from ..patterns.builder import VEHICLE_TYPES, FormListingBuilder, ListingDirector
 from ..timeutil import today_utc
@@ -49,7 +50,15 @@ def detail(car_id):
     car = car_model.get(car_id)
     if car is None:
         abort(404)
-    return render_template("listings/detail.html", car=car, availability=car_model.list_availability(car_id))
+    return render_template(
+        "listings/detail.html",
+        car=car,
+        availability=car_model.list_availability(car_id),
+        booked=booking_model.booked_ranges(car_id),
+        # dates carried over from search, to pre-fill the booking form
+        start=request.args.get("start", ""),
+        end=request.args.get("end", ""),
+    )
 
 
 @bp.route("/cars/<int:car_id>/edit")

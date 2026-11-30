@@ -1,0 +1,53 @@
+{# bookings from both sides: trips I asked for, and requests for my cars #}
+{% extends "base.html" %}
+
+{% block title %}Bookings | DriveShare{% endblock %}
+
+{% macro booking_row(b, as_owner) %}
+  <tr>
+    <td><a href="{{ url_for('listings.detail', car_id=b.car_id) }}">{{ b.year }} {{ b.model }}</a></td>
+    <td>{{ b.renter_name if as_owner else b.owner_name }}</td>
+    <td>{{ b.start_date }} &rarr; {{ b.end_date }}</td>
+    <td>{{ b.total_cents | money }}</td>
+    <td>
+      <span class="status status--{{ b.status }}">{{ b.status }}</span>
+      {% if b.status == 'pending' %}<div class="muted small">expires {{ b.expires_at | local_time }}</div>{% endif %}
+    </td>
+    <td class="actions">
+      {% if as_owner and b.status == 'pending' %}
+        <form method="post" action="{{ url_for('bookings.confirm', booking_id=b.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="button button--small">Confirm</button>
+        </form>
+        <form method="post" action="{{ url_for('bookings.decline', booking_id=b.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Decline</button>
+        </form>
+      {% endif %}
+    </td>
+  </tr>
+{% endmacro %}
+
+{% block content %}
+<h1>Bookings</h1>
+
+<h2>My trips</h2>
+{% if trips %}
+  <table class="table">
+    <thead><tr><th>Car</th><th>Owner</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for b in trips %}{{ booking_row(b, false) }}{% endfor %}</tbody>
+  </table>
+{% else %}
+  <p class="muted">No trips yet. <a href="{{ url_for('search.search_page') }}">Find a car</a></p>
+{% endif %}
+
+<h2>Requests for my cars</h2>
+{% if requests %}
+  <table class="table">
+    <thead><tr><th>Car</th><th>Renter</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for b in requests %}{{ booking_row(b, true) }}{% endfor %}</tbody>
+  </table>
+{% else %}
+  <p class="muted">No requests for your cars.</p>
+{% endif %}
+{% endblock %}

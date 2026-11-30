@@ -37,3 +37,8 @@ def parse_utc_string(value):
 def now_string():
     """Shortcut for the most common case: 'now' ready to insert into the DB."""
     return to_utc_string(utc_now())
+
+
+def today_utc():
+    """Today's date in UTC. Rental dates are plain dates, and 'today' is always the UTC day."""
+    return utc_now().date()

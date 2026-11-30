@@ -1,6 +1,6 @@
 """The security question list and answer handling.
 
-Shared with feature/password-recovery-chain, where each handler checks one answer.
+The recovery chain uses these too, with each handler checking one answer.
 """
 
 import re

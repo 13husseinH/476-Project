@@ -10,6 +10,6 @@ bp = Blueprint("home", __name__)
 @bp.route("/")
 def index():
     """Landing page with the newest listings."""
-    # public page, so it must not touch `session` (that would hand every
-    # visitor a cookie). Login state gets added in feature/auth-singleton.
+    # public page, so it must not write to `session` (that would hand every
+    # visitor a cookie)
     return render_template("home.html", cars=car.list_newest())

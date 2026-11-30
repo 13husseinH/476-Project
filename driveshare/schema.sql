@@ -3,11 +3,11 @@
 --   * money is INTEGER cents (no float rounding issues)
 --   * timestamps are UTC text like '2026-11-30T21:15:00Z', and the CHECKs
 --     below reject anything else so a local time can't sneak in
--- Feature branches add their tables here and document them in docs/db-schema.md.
 
 DROP TABLE IF EXISTS recovery_lockouts;
 DROP TABLE IF EXISTS password_reset_tokens;
 DROP TABLE IF EXISTS security_answers;
+DROP TABLE IF EXISTS car_availability;
 DROP TABLE IF EXISTS cars;
 DROP TABLE IF EXISTS users;
 
@@ -30,6 +30,10 @@ CREATE TABLE cars (
     vehicle_type      TEXT    NOT NULL CHECK (vehicle_type IN ('sedan', 'suv', 'truck', 'coupe', 'minivan', 'convertible')),
     pickup_location   TEXT    NOT NULL,
     daily_price_cents INTEGER NOT NULL CHECK (daily_price_cents > 0),
+    -- optional extras. The Builder only fills these in when the owner gives them.
+    color             TEXT,
+    seats             INTEGER CHECK (seats IS NULL OR seats BETWEEN 1 AND 15),
+    description       TEXT,
     created_at        TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
     updated_at        TEXT    NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z')
 );
@@ -37,6 +41,20 @@ CREATE TABLE cars (
 -- search will filter on location a lot, and owners list their own cars
 CREATE INDEX idx_cars_location ON cars (pickup_location);
 CREATE INDEX idx_cars_owner ON cars (owner_id);
+
+-- the owner's availability calendar: date ranges when the car can be rented.
+-- Dates are plain 'YYYY-MM-DD' (no time or zone). end_date is exclusive,
+-- like a hotel checkout: 12-01 to 12-04 means 3 days, and someone else can
+-- start on 12-04.
+CREATE TABLE car_availability (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    car_id     INTEGER NOT NULL REFERENCES cars(id) ON DELETE CASCADE,
+    start_date TEXT    NOT NULL CHECK (start_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    end_date   TEXT    NOT NULL CHECK (end_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    CHECK (end_date > start_date)
+);
+
+CREATE INDEX idx_availability_car ON car_availability (car_id);
 
 -- 3 per user, set at registration. Answers are hashed like passwords.
 -- position (1-3) is what the password-recovery chain uses to pick

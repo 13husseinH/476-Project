@@ -152,3 +152,52 @@ classDiagram
 ```
 
 `ListingDirector` runs the same build steps in the same order on any `ListingBuilder`. `FormListingBuilder` builds a `CarListing` from the owner's form, and `SeedListingBuilder` builds the demo cars. The optional parts (color, seats, description) are only filled in when they're provided.
+
+## Mediator
+
+```mermaid
+classDiagram
+    class SearchMediator {
+        <<interface>>
+        +register(component : UIComponent) void
+        +notify(sender : UIComponent, event : str, data) void
+    }
+    class SearchPageMediator {
+        -components : dict
+        +register(component : UIComponent) void
+        +notify(sender : UIComponent, event : str, data) void
+        +runSearch() void
+        +showError(message : str) void
+    }
+    class UIComponent {
+        <<abstract>>
+        #mediator : SearchMediator
+        #name : str
+        +send(event : str, data) void
+        +receive(event : str, data)* void
+    }
+    class SearchForm {
+        +getCriteria() object
+        +receive(event : str, data) void
+    }
+    class FilterPanel {
+        +getFilters() object
+        +receive(event : str, data) void
+    }
+    class ResultsList {
+        +receive(event : str, data) void
+        +render(cars : list) void
+    }
+    class StatusBar {
+        +receive(event : str, data) void
+    }
+    SearchMediator <|.. SearchPageMediator
+    UIComponent <|-- SearchForm
+    UIComponent <|-- FilterPanel
+    UIComponent <|-- ResultsList
+    UIComponent <|-- StatusBar
+    UIComponent --> SearchMediator : mediator
+    SearchPageMediator --> "4" UIComponent : components
+```
+
+The search page's components never talk to each other directly. Each one sends events to `SearchPageMediator`, which runs the search and tells the results list, status bar, and form what to do next.

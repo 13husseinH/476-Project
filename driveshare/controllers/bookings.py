@@ -5,6 +5,8 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..auth_session import login_required
 from ..models import booking as booking_model
 from ..models import car as car_model
+from ..patterns.proxy import PaymentError, PaymentProxy
+from ..filters import money
 from ..timeutil import today_utc
 from ..validation import parse_date
 
@@ -93,4 +95,17 @@ def decline(booking_id):
         flash("Request declined.")
     else:
         flash("That request isn't pending anymore.", "error")
+    return redirect(url_for("bookings.my_bookings"))
+
+
+@bp.route("/bookings/<int:booking_id>/pay", methods=["POST"])
+@login_required
+def pay(booking_id):
+    """The "Pay $X" button. Always goes through the proxy, never the real service."""
+    try:
+        amount = PaymentProxy(g.user).pay(booking_id)
+    except PaymentError as err:
+        flash(str(err), "error")
+    else:
+        flash(f"Paid {money(amount)}. The owner has been notified.")
     return redirect(url_for("bookings.my_bookings"))

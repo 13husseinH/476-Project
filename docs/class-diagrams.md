@@ -201,3 +201,33 @@ classDiagram
 ```
 
 The search page's components never talk to each other directly. Each one sends events to `SearchPageMediator`, which runs the search and tells the results list, status bar, and form what to do next.
+
+## Proxy
+
+```mermaid
+classDiagram
+    class PaymentService {
+        <<interface>>
+        +pay(booking_id : int)* int
+    }
+    class RealPaymentService {
+        +pay(booking_id : int) int
+    }
+    class PaymentProxy {
+        -_user : User
+        -_real : RealPaymentService
+        +PaymentProxy(user : User)
+        +pay(booking_id : int) int
+        -_check_access(booking_id : int) void
+    }
+    class PaymentError {
+        <<exception>>
+    }
+    PaymentService <|.. RealPaymentService
+    PaymentService <|.. PaymentProxy
+    PaymentProxy --> RealPaymentService : _real (created lazily)
+    PaymentProxy ..> PaymentError : raises
+    RealPaymentService ..> PaymentError : raises
+```
+
+The "Pay $X" button only talks to `PaymentProxy`, which checks that the user is logged in, is the renter on a confirmed and unpaid booking, and has enough balance. Only then does it create `RealPaymentService` and pass the call through, which moves the money and notifies both sides.

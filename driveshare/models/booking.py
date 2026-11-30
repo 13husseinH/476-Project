@@ -9,14 +9,16 @@ from ..timeutil import now_string, to_utc_string, today_utc, utc_now
 # how long the owner has to answer before a request lapses and frees the dates
 REQUEST_LIFETIME = timedelta(hours=24)
 
-# bookings joined with what the pages need to show: car, owner, renter
+# bookings joined with what the pages need to show: car, owner, renter, and
+# whether it's been paid (payment_id is NULL until it is)
 _BOOKING_SELECT = (
     "SELECT b.*, c.model, c.year, c.owner_id, c.pickup_location,"
-    " owner.full_name AS owner_name, renter.full_name AS renter_name"
+    " owner.full_name AS owner_name, renter.full_name AS renter_name, p.id AS payment_id"
     " FROM bookings b"
     " JOIN cars c ON c.id = b.car_id"
     " JOIN users owner ON owner.id = c.owner_id"
     " JOIN users renter ON renter.id = b.renter_id"
+    " LEFT JOIN payments p ON p.booking_id = b.id"
 )
 
 

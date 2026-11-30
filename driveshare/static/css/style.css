@@ -323,3 +323,21 @@ body {
 .status--pending { background: #fff4d6; }
 .status--confirmed { background: #ddf5e4; }
 .status--declined, .status--expired { background: #f3f3f3; color: var(--muted); }
+
+/* ---- notifications ---- */
+
+.notification-list { list-style: none; padding: 0; }
+
+.notification-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.notification-list li.unread { border-left: 4px solid var(--accent); }
+.notification-list a { color: var(--ink); }

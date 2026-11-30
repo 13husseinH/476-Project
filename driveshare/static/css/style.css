@@ -244,7 +244,7 @@ body {
 }
 
 .inline-row form { margin: 0; }
-.form-card .inline-row .button { width: auto; margin-top: 0; }
+.form-card .inline-row .button { width: auto; margin-top: 0; white-space: nowrap; }
 
 .plain-list { list-style: none; padding: 0; }
 .plain-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
@@ -286,6 +286,8 @@ body {
 }
 
 /* ---- bookings ---- */
+
+/* the flex goes on a div inside the cell. Putting it on the <td> itself breaks the table layout. */
 
 .side-card {
   border: 1px solid var(--line);

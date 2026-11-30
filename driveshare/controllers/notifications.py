@@ -18,9 +18,8 @@ def unread_badge():
 @bp.route("/notifications")
 @login_required
 def list_notifications():
+    # grab the list before marking everything read, so the new ones still
+    # get highlighted this one time. The nav badge (counted at render) drops to 0.
     items = notification.list_for_user(g.user["id"])
-    # opening the page counts as reading them. Render first so the new
-    # ones can still be highlighted this one time.
-    page = render_template("notifications/list.html", items=items)
     notification.mark_all_read(g.user["id"])
-    return page
+    return render_template("notifications/list.html", items=items)

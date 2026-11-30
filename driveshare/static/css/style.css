@@ -266,3 +266,21 @@ body {
 @media (max-width: 720px) {
   .detail, .row { grid-template-columns: 1fr; }
 }
+
+/* ---- search ---- */
+
+.search-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* the form cards are centered by default, but here they sit in the sidebar */
+.search-card { margin: 0 0 1rem; padding: 1rem 1.25rem; }
+.search-layout .car-grid { margin-top: 0; }
+.button:disabled { opacity: 0.6; cursor: wait; }
+
+@media (max-width: 720px) {
+  .search-layout { grid-template-columns: 1fr; }
+}

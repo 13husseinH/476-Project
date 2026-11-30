@@ -13,7 +13,7 @@
       <span class="status status--{{ b.status }}">{{ b.status }}</span>
       {% if b.status == 'pending' %}<div class="muted small">expires {{ b.expires_at | local_time }}</div>{% endif %}
     </td>
-    <td class="actions">
+    <td><div class="actions">
       {% if b.payment_id %}
         <span class="status status--confirmed">paid</span>
       {% elif not as_owner and b.status == 'confirmed' %}
@@ -32,7 +32,7 @@
           <button type="submit" class="link-button">Decline</button>
         </form>
       {% endif %}
-    </td>
+    </div></td>
   </tr>
 {% endmacro %}
 

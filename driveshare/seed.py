@@ -99,3 +99,102 @@ def seed_database(conn):
         builder = SeedListingBuilder(user_ids[owner_email], spec)
         director.construct(builder)
         car_model.create_listing(builder.get_result())
+
+
+def seed_activity(conn):
+    """Bookings, payments, reviews, watches, messages, and notifications, so every page has something on it.
+
+    Dates are relative to today, so the demo looks the same whenever it's reset.
+    Each piece is set up so there's still something left to try live:
+      - Jordan has a pending request Marcus can confirm or decline
+      - Leah has a confirmed trip she hasn't paid for yet
+      - Sam has a finished trip that nobody has reviewed yet
+    """
+    now = utc_now()
+    today = now.date()
+
+    def ago(days=0, hours=0):
+        return to_utc_string(now - timedelta(days=days, hours=hours))
+
+    def user_id(email):
+        return conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()[0]
+
+    def car(model):
+        return conn.execute("SELECT * FROM cars WHERE model = ?", (model,)).fetchone()
+
+    def book(renter, model, start_offset, days, status, paid=False):
+        """Insert a booking (and its payment, if paid). Returns (booking_id, car row, total)."""
+        c = car(model)
+        start = today + timedelta(days=start_offset)
+        total = days * c["daily_price_cents"]
+        created = ago(days=max(1, -start_offset + days + 2))
+        cur = conn.execute(
+            "INSERT INTO bookings (car_id, renter_id, start_date, end_date, total_cents, status, created_at, expires_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (c["id"], user_id(renter), start.isoformat(), (start + timedelta(days=days)).isoformat(), total, status,
+             created, to_utc_string(now + timedelta(hours=20)) if status == "pending" else created),
+        )
+        if paid:
+            # same thing RealPaymentService does: move the money and record it
+            conn.execute("UPDATE users SET balance_cents = balance_cents - ? WHERE id = ?", (total, user_id(renter)))
+            conn.execute("UPDATE users SET balance_cents = balance_cents + ? WHERE id = ?", (total, c["owner_id"]))
+            conn.execute(
+                "INSERT INTO payments (booking_id, payer_id, payee_id, amount_cents, created_at) VALUES (?, ?, ?, ?, ?)",
+                (cur.lastrowid, user_id(renter), c["owner_id"], total, created),
+            )
+        return cur.lastrowid, c, total
+
+    def review(booking_id, reviewer, reviewee, rating, comment, days_ago):
+        conn.execute(
+            "INSERT INTO reviews (booking_id, reviewer_id, reviewee_id, rating, comment, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (booking_id, user_id(reviewer), user_id(reviewee), rating, comment, ago(days=days_ago)),
+        )
+
+    def message(model, sender, recipient, body, hours_ago):
+        conn.execute(
+            "INSERT INTO messages (car_id, sender_id, recipient_id, body, created_at) VALUES (?, ?, ?, ?, ?)",
+            (car(model)["id"], user_id(sender), user_id(recipient), body, ago(hours=hours_ago)),
+        )
+
+    def notify(email, text, link, hours_ago, read=False):
+        stamp = ago(hours=hours_ago)
+        conn.execute(
+            "INSERT INTO notifications (user_id, message, link, created_at, read_at) VALUES (?, ?, ?, ?, ?)",
+            (user_id(email), text, link, stamp, stamp if read else None),
+        )
+
+    jordan, sam, leah = "jordan.renter@example.com", "sam.renter@example.com", "leah.renter@example.com"
+    ava, marcus, priya = "ava.owner@example.com", "marcus.owner@example.com", "priya.owner@example.com"
+
+    # finished trips: paid, and reviewed both ways / one way / not at all
+    camry_trip, _, camry_total = book(jordan, "Toyota Camry", -20, 3, "confirmed", paid=True)
+    review(camry_trip, jordan, ava, 5, "Super easy pickup and the car was spotless.", 16)
+    review(camry_trip, ava, jordan, 5, "Great renter, brought it back with a full tank.", 16)
+    truck_trip, _, _ = book(sam, "Ford F-150", -12, 2, "confirmed", paid=True)
+    review(truck_trip, sam, marcus, 4, "Truck ran great. Pickup was a few minutes late.", 9)
+    book(sam, "Honda CR-V", -6, 2, "confirmed", paid=True)
+
+    # upcoming: one confirmed but unpaid, one still waiting on the owner
+    book(leah, "Ford Mustang", 20, 3, "confirmed")
+    malibu = car("Chevrolet Malibu")
+    book(jordan, "Chevrolet Malibu", 14, 2, "pending")
+
+    conn.execute(
+        "INSERT INTO watches (car_id, renter_id, target_price_cents, created_at) VALUES (?, ?, ?, ?)",
+        (car("Tesla Model 3")["id"], user_id(leah), 8_000, ago(days=3)),
+    )
+    conn.execute(
+        "INSERT INTO watches (car_id, renter_id, target_price_cents, created_at) VALUES (?, ?, NULL, ?)",
+        (car("Chrysler Pacifica")["id"], user_id(jordan), ago(days=2)),
+    )
+
+    message("Chevrolet Malibu", jordan, marcus, "Hi Marcus! Is the Malibu okay for a trip to Chicago?", 30)
+    message("Chevrolet Malibu", marcus, jordan, "Sure, no mileage limit. Just bring it back clean.", 28)
+    message("Ford Mustang", leah, priya, "Could I pick up the Mustang a bit early, around 8am?", 20)
+    message("Ford Mustang", priya, leah, "8am works, see you then!", 19)
+
+    notify(marcus, f"Jordan Rivera wants to book your {malibu['year']} Chevrolet Malibu.", "/bookings", 26)
+    notify(leah, "Your booking for the 2022 Ford Mustang was confirmed. You can pay for it on your bookings page.", "/bookings", 18)
+    notify(ava, f"Jordan Rivera paid you ${camry_total / 100:,.2f} for the 2021 Toyota Camry.", "/bookings", 24 * 19, read=True)
+    notify(jordan, "Ava Thompson left you a 5-star review.", "/account", 24 * 16)
+    notify(jordan, "New message from Marcus Lee about the 2019 Chevrolet Malibu.", f"/messages/{malibu['id']}/{user_id(marcus)}", 28)

@@ -37,14 +37,20 @@ def init_schema(conn):
         conn.executescript(f.read().decode("utf-8"))
 
 
-def reset_database(seed=True):
-    """Wipe the DB and rebuild it, optionally loading the demo data."""
-    from .seed import seed_database
+def reset_database(seed=True, activity=True):
+    """Wipe the DB and rebuild it, optionally loading the demo data.
+
+    activity=False loads just the users and cars. Tests use that, so they
+    start from cars with no bookings, messages, etc.
+    """
+    from .seed import seed_activity, seed_database
 
     conn = get_db()
     init_schema(conn)
     if seed:
         seed_database(conn)
+        if activity:
+            seed_activity(conn)
     conn.commit()
 
 

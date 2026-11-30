@@ -23,7 +23,8 @@ def make_app(tmp_path):
     def _make(seed=True):
         app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
         with app.app_context():
-            reset_database(seed=seed)
+            # just users + cars. The demo bookings/messages would get in the way of most tests.
+            reset_database(seed=seed, activity=False)
         return app
 
     return _make

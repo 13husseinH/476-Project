@@ -35,7 +35,9 @@ def create_app(test_config=None):
     errors.register(app)
     auth_session.init_app(app)
 
-    from .controllers import auth, bookings, home, listings, messages, notifications, recovery, search, watchlist
+    from .controllers import (
+        auth, bookings, history, home, listings, messages, notifications, recovery, search, watchlist,
+    )
 
     app.register_blueprint(home.bp)
     app.register_blueprint(auth.bp)
@@ -46,5 +48,6 @@ def create_app(test_config=None):
     app.register_blueprint(notifications.bp)
     app.register_blueprint(watchlist.bp)
     app.register_blueprint(messages.bp)
+    app.register_blueprint(history.bp)
 
     return app

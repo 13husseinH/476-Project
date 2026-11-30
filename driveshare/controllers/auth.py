@@ -5,6 +5,7 @@ import re
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
 from ..auth_session import is_safe_next, log_in, log_out, login_required
+from ..models import review as review_model
 from ..models import user as user_model
 from ..security_questions import QUESTIONS
 
@@ -111,4 +112,7 @@ def logout():
 def account():
     """Your own profile: name, balance, and which security questions you picked."""
     questions = user_model.get_security_questions(g.user["id"])
-    return render_template("account.html", questions=questions)
+    reviews = review_model.about_user(g.user["id"])
+    return render_template(
+        "account.html", questions=questions, reviews=reviews, avg_rating=review_model.average(reviews)
+    )

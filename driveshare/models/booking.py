@@ -114,3 +114,25 @@ def change_status(booking_id, from_status, to_status):
             (to_status, booking_id, from_status),
         )
     return cur.rowcount == 1
+
+
+def completed_for_renter(renter_id):
+    """Finished trips (confirmed, end date passed), plus whether this renter has reviewed each one yet."""
+    return get_db().execute(
+        f"SELECT * FROM ({_BOOKING_SELECT}) x"
+        " LEFT JOIN (SELECT booking_id AS reviewed_booking FROM reviews WHERE reviewer_id = ?) r"
+        " ON r.reviewed_booking = x.id"
+        " WHERE x.renter_id = ? AND x.status = 'confirmed' AND x.end_date <= ? ORDER BY x.end_date DESC",
+        (renter_id, renter_id, today_utc().isoformat()),
+    ).fetchall()
+
+
+def completed_for_owner(owner_id):
+    """Same thing from the owner's side: finished trips on their cars."""
+    return get_db().execute(
+        f"SELECT * FROM ({_BOOKING_SELECT}) x"
+        " LEFT JOIN (SELECT booking_id AS reviewed_booking FROM reviews WHERE reviewer_id = ?) r"
+        " ON r.reviewed_booking = x.id"
+        " WHERE x.owner_id = ? AND x.status = 'confirmed' AND x.end_date <= ? ORDER BY x.end_date DESC",
+        (owner_id, owner_id, today_utc().isoformat()),
+    ).fetchall()

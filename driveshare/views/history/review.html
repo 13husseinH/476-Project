@@ -1,0 +1,28 @@
+{# review form: 1-5 stars plus an optional comment #}
+{% extends "base.html" %}
+
+{% block title %}Review | DriveShare{% endblock %}
+
+{% block content %}
+<section class="form-card">
+  <h1>Review {{ reviewee_name }}</h1>
+  <p class="muted">{{ booking.year }} {{ booking.model }}, {{ booking.start_date }} to {{ booking.end_date }}</p>
+
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ url_for('history.review', booking_id=booking.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="rating">Rating</label>
+    <select id="rating" name="rating" required>
+      <option value="">Choose...</option>
+      {% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ "★" * n }} ({{ n }})</option>{% endfor %}
+    </select>
+
+    <label for="comment">Comment (optional)</label>
+    <textarea id="comment" name="comment" rows="4" maxlength="1000"></textarea>
+
+    <button type="submit" class="button">Submit review</button>
+  </form>
+</section>
+{% endblock %}

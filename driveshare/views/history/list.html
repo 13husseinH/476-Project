@@ -1,0 +1,40 @@
+{# finished trips from both sides, each with a review link until it's reviewed #}
+{% extends "base.html" %}
+
+{% block title %}Rental history | DriveShare{% endblock %}
+
+{% macro history_table(rows, as_owner) %}
+  <table class="table">
+    <thead>
+      <tr><th>Car</th><th>{{ "Renter" if as_owner else "Owner" }}</th><th>Dates</th><th>Total</th><th>Paid</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for b in rows %}
+        <tr>
+          <td><a href="{{ url_for('listings.detail', car_id=b.car_id) }}">{{ b.year }} {{ b.model }}</a></td>
+          <td>{{ b.renter_name if as_owner else b.owner_name }}</td>
+          <td>{{ b.start_date }} &rarr; {{ b.end_date }}</td>
+          <td>{{ b.total_cents | money }}</td>
+          <td>{{ "Yes" if b.payment_id else "No" }}</td>
+          <td>
+            {% if b.reviewed_booking %}
+              <span class="muted">Reviewed</span>
+            {% else %}
+              <a href="{{ url_for('history.review', booking_id=b.id) }}">Leave a review</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endmacro %}
+
+{% block content %}
+<h1>Rental history</h1>
+
+<h2>Trips I took</h2>
+{% if as_renter %}{{ history_table(as_renter, false) }}{% else %}<p class="muted">No finished trips yet.</p>{% endif %}
+
+<h2>Trips in my cars</h2>
+{% if as_owner %}{{ history_table(as_owner, true) }}{% else %}<p class="muted">No finished rentals of your cars yet.</p>{% endif %}
+{% endblock %}

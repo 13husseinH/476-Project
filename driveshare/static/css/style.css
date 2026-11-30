@@ -372,3 +372,9 @@ body {
 /* my own messages on the right, like every chat app */
 .bubble--mine { background: #e3ebff; align-self: flex-end; }
 .bubble p { margin: 0 0 0.2rem; white-space: pre-wrap; }
+
+/* ---- reviews ---- */
+
+.review { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.review strong { color: #c98a00; letter-spacing: 0.05em; }
+.review p { margin: 0.25rem 0 0; }

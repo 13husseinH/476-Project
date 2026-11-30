@@ -12,6 +12,8 @@ erDiagram
     cars ||--o{ watches : "watched by"
     users ||--o{ messages : "sends"
     cars ||--o{ messages : "is about"
+    bookings ||--o{ reviews : "reviewed in"
+    users ||--o{ reviews : "writes / receives"
     users ||--|{ security_answers : "sets 3"
     users ||--o{ password_reset_tokens : "requests"
     users ||--o| recovery_lockouts : "may have"
@@ -84,6 +86,15 @@ erDiagram
         INTEGER sender_id FK
         INTEGER recipient_id FK
         TEXT body
+        TEXT created_at
+    }
+    reviews {
+        INTEGER id PK
+        INTEGER booking_id FK
+        INTEGER reviewer_id FK
+        INTEGER reviewee_id FK
+        INTEGER rating
+        TEXT comment
         TEXT created_at
     }
     security_answers {
@@ -216,6 +227,20 @@ Owner–renter messages about a car, allowed before any booking exists.
 | `sender_id` | INTEGER | → `users.id` |
 | `recipient_id` | INTEGER | → `users.id`, can't be the sender |
 | `body` | TEXT | 1–2000 characters |
+| `created_at` | TEXT | UTC |
+
+## reviews
+
+Two-way reviews after a finished trip: the renter reviews the owner and the owner reviews the renter.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | Primary key |
+| `booking_id` | INTEGER | → `bookings.id`. Unique together with `reviewer_id` |
+| `reviewer_id` | INTEGER | → `users.id` |
+| `reviewee_id` | INTEGER | → `users.id`, can't be the reviewer |
+| `rating` | INTEGER | 1–5 |
+| `comment` | TEXT | Optional, up to 1000 characters |
 | `created_at` | TEXT | UTC |
 
 ## security_answers

@@ -7,6 +7,7 @@
 DROP TABLE IF EXISTS recovery_lockouts;
 DROP TABLE IF EXISTS password_reset_tokens;
 DROP TABLE IF EXISTS security_answers;
+DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS watches;
 DROP TABLE IF EXISTS notifications;
@@ -197,3 +198,19 @@ CREATE TABLE messages (
 
 CREATE INDEX idx_messages_sender ON messages (sender_id);
 CREATE INDEX idx_messages_recipient ON messages (recipient_id);
+
+-- two-way reviews after a finished trip: the renter reviews the owner, the
+-- owner reviews the renter. UNIQUE means one review per person per booking.
+CREATE TABLE reviews (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id  INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    reviewer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reviewee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rating      INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment     TEXT    CHECK (comment IS NULL OR length(comment) <= 1000),
+    created_at  TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    UNIQUE (booking_id, reviewer_id),
+    CHECK (reviewer_id != reviewee_id)
+);
+
+CREATE INDEX idx_reviews_reviewee ON reviews (reviewee_id);

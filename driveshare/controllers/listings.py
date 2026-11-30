@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..auth_session import login_required
 from ..models import booking as booking_model
 from ..models import car as car_model
+from ..models import review as review_model
 from ..models import watch as watch_model
 from ..patterns.builder import VEHICLE_TYPES, FormListingBuilder, ListingDirector
 from ..patterns.observer import WatchedCar
@@ -52,9 +53,12 @@ def detail(car_id):
     car = car_model.get(car_id)
     if car is None:
         abort(404)
+    reviews = review_model.for_car(car_id)
     return render_template(
         "listings/detail.html",
         car=car,
+        reviews=reviews,
+        avg_rating=review_model.average(reviews),
         availability=car_model.list_availability(car_id),
         booked=booking_model.booked_ranges(car_id),
         watch=watch_model.get(car_id, g.user["id"]) if g.user else None,

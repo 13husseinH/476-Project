@@ -11,6 +11,7 @@
   <header class="site-header">
     <a class="brand" href="{{ url_for('home.index') }}">DriveShare</a>
     <nav class="nav-right">
+      <a href="{{ url_for('search.search_page') }}">Search</a>
       {% if g.user %}
         <a href="{{ url_for('listings.new_car') }}">List a car</a>
         <a href="{{ url_for('listings.my_cars') }}">My cars</a>

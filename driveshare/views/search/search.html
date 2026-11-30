@@ -1,0 +1,53 @@
+{# search page. The JS components hook onto the element ids below. #}
+{% extends "base.html" %}
+
+{% block title %}Search | DriveShare{% endblock %}
+
+{% block content %}
+<h1>Find a car</h1>
+
+<div class="search-layout">
+  <aside class="search-side">
+    <form id="search-form" class="form-card search-card">
+      <label for="location">Location</label>
+      <input id="location" name="location" placeholder="Detroit">
+
+      <label for="start">From</label>
+      <input id="start" name="start" type="date">
+
+      <label for="end">Until</label>
+      <input id="end" name="end" type="date">
+
+      <button type="submit" class="button">Search</button>
+    </form>
+
+    <div id="filter-panel" class="form-card search-card">
+      <label for="type">Vehicle type</label>
+      <select id="type" name="type">
+        <option value="">Any</option>
+        {% for t in vehicle_types %}<option value="{{ t }}">{{ t | title }}</option>{% endfor %}
+      </select>
+
+      <label for="max_price">Max price per day ($)</label>
+      <input id="max_price" name="max_price" inputmode="decimal" placeholder="100">
+    </div>
+  </aside>
+
+  <section>
+    <p id="status" class="muted" aria-live="polite"></p>
+    <ul id="results" class="car-grid"></ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {# plain scripts in dependency order: base classes before the ones that extend them #}
+  <script src="{{ url_for('static', filename='js/mediator/search_mediator.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/mediator/ui_component.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/mediator/search_form.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/mediator/filter_panel.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/mediator/results_list.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/mediator/status_bar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/mediator/search_page_mediator.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/search_page.js') }}"></script>
+{% endblock %}

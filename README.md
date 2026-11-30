@@ -129,4 +129,4 @@ docs/                   class diagrams, DB schema, screenshots
 - `main` is always demo-ready and only changes through pull requests.
 - Start each feature branch from the latest `main` when you begin working on it.
 - Update `docs/` in the same PR that changes the code.
-- `git config commit.template .gitmessage` adds the team co-author lines to commits made in the editor.
+- Only add a `Co-authored-by:` line when that person actually worked on the commit with you.

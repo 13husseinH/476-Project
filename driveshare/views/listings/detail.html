@@ -27,6 +27,16 @@
       <p class="muted">No upcoming availability.</p>
     {% endif %}
 
+    <h2>Reviews {% if avg_rating %}<span class="muted">&#9733; {{ avg_rating }} ({{ reviews | length }})</span>{% endif %}</h2>
+    {% for r in reviews %}
+      <div class="review">
+        <strong>{{ "★" * r.rating }}</strong> <span class="muted small">{{ r.reviewer_name }}, {{ r.created_at | local_time }}</span>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+      </div>
+    {% else %}
+      <p class="muted">No reviews yet.</p>
+    {% endfor %}
+
     {% if booked %}
       <h2>Already booked</h2>
       <ul class="plain-list">

@@ -12,6 +12,16 @@
     <dt>Member since</dt><dd>{{ g.user.created_at | local_time }}</dd>
   </dl>
 
+  <h2>Reviews about you {% if avg_rating %}<span class="muted">&#9733; {{ avg_rating }}</span>{% endif %}</h2>
+  {% for r in reviews %}
+    <div class="review">
+      <strong>{{ "★" * r.rating }}</strong> <span class="muted small">{{ r.reviewer_name }}, {{ r.created_at | local_time }}</span>
+      {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+    </div>
+  {% else %}
+    <p class="muted">No reviews yet.</p>
+  {% endfor %}
+
   <h2>Security questions</h2>
   {# questions only, the answers are hashed and never shown #}
   <ol>

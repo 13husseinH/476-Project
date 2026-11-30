@@ -5,6 +5,7 @@
 --     below reject anything else so a local time can't sneak in
 -- Feature branches add their tables here and document them in docs/db-schema.md.
 
+DROP TABLE IF EXISTS security_answers;
 DROP TABLE IF EXISTS cars;
 DROP TABLE IF EXISTS users;
 
@@ -34,3 +35,16 @@ CREATE TABLE cars (
 -- search will filter on location a lot, and owners list their own cars
 CREATE INDEX idx_cars_location ON cars (pickup_location);
 CREATE INDEX idx_cars_owner ON cars (owner_id);
+
+-- 3 per user, set at registration. Answers are hashed like passwords.
+-- position (1-3) is what the password-recovery chain uses to pick
+-- which handler checks which question.
+CREATE TABLE security_answers (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL CHECK (position BETWEEN 1 AND 3),
+    question    TEXT    NOT NULL,
+    answer_hash TEXT    NOT NULL,
+    PRIMARY KEY (user_id, position),
+    -- same question twice would make the 3-step recovery pointless
+    UNIQUE (user_id, question)
+);

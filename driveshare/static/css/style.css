@@ -117,3 +117,96 @@ body {
   color: var(--accent);
   margin: 0;
 }
+
+/* ---- nav + auth forms ---- */
+
+.nav-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-right a { color: var(--ink); text-decoration: none; }
+.nav-right a.button { color: var(--accent-ink); }
+
+.inline-form { display: inline; margin: 0; }
+
+/* logout is a form (POST), but it should look like the other nav links */
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.button { border: 0; font: inherit; cursor: pointer; }
+.button--small { padding: 0.35rem 0.8rem; }
+
+.flash {
+  background: #e8f0ff;
+  border: 1px solid #c7d7fb;
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+}
+
+.form-card {
+  max-width: 420px;
+  margin: 1.5rem auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.75rem;
+}
+
+.form-card--wide { max-width: 620px; }
+.form-card h1 { margin-top: 0; }
+
+.form-card label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0.9rem 0 0.3rem;
+}
+
+.form-card input,
+.form-card select {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+
+.form-card .button { margin-top: 1.25rem; width: 100%; }
+
+.form-card fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: 1.25rem 0 0;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.form-card legend { font-weight: 600; padding: 0 0.35rem; }
+
+.qa-row + .qa-row {
+  border-top: 1px dashed var(--line);
+  margin-top: 1rem;
+}
+
+.form-error,
+.field-error { color: #b42318; }
+.form-error { background: #fef3f2; border-radius: 8px; padding: 0.6rem 0.8rem; }
+.field-error { font-size: 0.85rem; margin: 0.3rem 0 0; }
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.25rem;
+}
+
+.details dt { color: var(--muted); }
+.details dd { margin: 0; }

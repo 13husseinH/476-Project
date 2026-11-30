@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}My account | DriveShare{% endblock %}
+
+{% block content %}
+<section class="form-card form-card--wide">
+  <h1>{{ g.user.full_name }}</h1>
+  <dl class="details">
+    <dt>Email</dt><dd>{{ g.user.email }}</dd>
+    <dt>Balance</dt><dd>{{ g.user.balance_cents | money }}</dd>
+    <dt>Member since</dt><dd>{{ g.user.created_at | local_time }}</dd>
+  </dl>
+
+  <h2>Security questions</h2>
+  {# questions only, the answers are hashed and never shown #}
+  <ol>
+    {% for _, question in questions %}<li>{{ question }}</li>{% endfor %}
+  </ol>
+</section>
+{% endblock %}

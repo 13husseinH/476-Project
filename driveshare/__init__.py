@@ -8,7 +8,7 @@ import os
 
 from flask import Flask
 
-from . import db, errors, filters
+from . import auth_session, db, errors, filters
 from .config import Config
 
 
@@ -33,9 +33,11 @@ def create_app(test_config=None):
     db.init_app(app)
     filters.register(app)
     errors.register(app)
+    auth_session.init_app(app)
 
-    from .controllers import home
+    from .controllers import auth, home
 
     app.register_blueprint(home.bp)
+    app.register_blueprint(auth.bp)
 
     return app

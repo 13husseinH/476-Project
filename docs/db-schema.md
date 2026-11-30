@@ -6,6 +6,8 @@ erDiagram
     cars ||--o{ car_availability : "is available"
     cars ||--o{ bookings : "is booked"
     users ||--o{ bookings : "rents"
+    bookings ||--o| payments : "paid by"
+    users ||--o{ notifications : "receives"
     users ||--|{ security_answers : "sets 3"
     users ||--o{ password_reset_tokens : "requests"
     users ||--o| recovery_lockouts : "may have"
@@ -48,6 +50,22 @@ erDiagram
         TEXT status
         TEXT created_at
         TEXT expires_at
+    }
+    payments {
+        INTEGER id PK
+        INTEGER booking_id FK,UK
+        INTEGER payer_id FK
+        INTEGER payee_id FK
+        INTEGER amount_cents
+        TEXT created_at
+    }
+    notifications {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT message
+        TEXT link
+        TEXT created_at
+        TEXT read_at
     }
     security_answers {
         INTEGER user_id PK,FK
@@ -129,6 +147,32 @@ Renters' requests for a car. Triggers refuse two pending/confirmed bookings with
 | `status` | TEXT | `pending`, `confirmed`, `declined`, or `expired` |
 | `created_at` | TEXT | UTC |
 | `expires_at` | TEXT | UTC. A pending request expires after this (24 hours) |
+
+## payments
+
+One row per paid booking, recorded when the renter pays through the payment proxy.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | Primary key |
+| `booking_id` | INTEGER | → `bookings.id`. Unique, so a booking can only be paid once |
+| `payer_id` | INTEGER | → `users.id` (the renter) |
+| `payee_id` | INTEGER | → `users.id` (the owner) |
+| `amount_cents` | INTEGER | Above 0 |
+| `created_at` | TEXT | UTC |
+
+## notifications
+
+In-app notifications shown on the notifications page.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | Primary key |
+| `user_id` | INTEGER | → `users.id` |
+| `message` | TEXT | |
+| `link` | TEXT | Optional page to open |
+| `created_at` | TEXT | UTC |
+| `read_at` | TEXT | UTC. NULL until seen |
 
 ## security_answers
 

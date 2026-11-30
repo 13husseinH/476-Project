@@ -15,6 +15,7 @@
       {% if g.user %}
         <a href="{{ url_for('listings.new_car') }}">List a car</a>
         <a href="{{ url_for('listings.my_cars') }}">My cars</a>
+        <a href="{{ url_for('bookings.my_bookings') }}">Bookings</a>
         <a href="{{ url_for('auth.account') }}">{{ g.user.full_name }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -28,8 +29,11 @@
   </header>
 
   <main class="container">
-    {% with messages = get_flashed_messages() %}
-      {% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}
+    {# flash(msg, "error") shows red, everything else blue #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="{{ 'form-error' if category == 'error' else 'flash' }}">{{ message }}</p>
+      {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>

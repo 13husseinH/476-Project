@@ -4,6 +4,8 @@
 erDiagram
     users ||--o{ cars : "owns"
     cars ||--o{ car_availability : "is available"
+    cars ||--o{ bookings : "is booked"
+    users ||--o{ bookings : "rents"
     users ||--|{ security_answers : "sets 3"
     users ||--o{ password_reset_tokens : "requests"
     users ||--o| recovery_lockouts : "may have"
@@ -35,6 +37,17 @@ erDiagram
         INTEGER car_id FK
         TEXT start_date
         TEXT end_date
+    }
+    bookings {
+        INTEGER id PK
+        INTEGER car_id FK
+        INTEGER renter_id FK
+        TEXT start_date
+        TEXT end_date
+        INTEGER total_cents
+        TEXT status
+        TEXT created_at
+        TEXT expires_at
     }
     security_answers {
         INTEGER user_id PK,FK
@@ -100,6 +113,22 @@ Date ranges when an owner's car can be rented.
 | `car_id` | INTEGER | → `cars.id`, deleted with the car |
 | `start_date` | TEXT | `YYYY-MM-DD` |
 | `end_date` | TEXT | `YYYY-MM-DD`, exclusive, after `start_date` |
+
+## bookings
+
+Renters' requests for a car. Triggers refuse two pending/confirmed bookings with overlapping dates on the same car.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | Primary key |
+| `car_id` | INTEGER | → `cars.id` |
+| `renter_id` | INTEGER | → `users.id` |
+| `start_date` | TEXT | `YYYY-MM-DD` |
+| `end_date` | TEXT | `YYYY-MM-DD`, exclusive, after `start_date` |
+| `total_cents` | INTEGER | Days × daily price when requested |
+| `status` | TEXT | `pending`, `confirmed`, `declined`, or `expired` |
+| `created_at` | TEXT | UTC |
+| `expires_at` | TEXT | UTC. A pending request expires after this (24 hours) |
 
 ## security_answers
 

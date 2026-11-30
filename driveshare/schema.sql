@@ -7,6 +7,7 @@
 DROP TABLE IF EXISTS recovery_lockouts;
 DROP TABLE IF EXISTS password_reset_tokens;
 DROP TABLE IF EXISTS security_answers;
+DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS car_availability;
 DROP TABLE IF EXISTS cars;
 DROP TABLE IF EXISTS users;
@@ -89,3 +90,56 @@ CREATE TABLE recovery_lockouts (
     failed_attempts INTEGER NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
     locked_until    TEXT    CHECK (locked_until IS NULL OR locked_until GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z')
 );
+
+-- a renter's request for a car. Dates work like car_availability (end exclusive).
+-- 'pending' and 'confirmed' both hold the dates. 'declined' and 'expired' free them up.
+CREATE TABLE bookings (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    car_id      INTEGER NOT NULL REFERENCES cars(id) ON DELETE CASCADE,
+    renter_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    start_date  TEXT    NOT NULL CHECK (start_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    end_date    TEXT    NOT NULL CHECK (end_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    total_cents INTEGER NOT NULL CHECK (total_cents > 0),
+    status      TEXT    NOT NULL CHECK (status IN ('pending', 'confirmed', 'declined', 'expired')),
+    created_at  TEXT    NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    -- a pending request gives up at this time if the owner never answers
+    expires_at  TEXT    NOT NULL CHECK (expires_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z'),
+    CHECK (end_date > start_date)
+);
+
+CREATE INDEX idx_bookings_car ON bookings (car_id, status);
+CREATE INDEX idx_bookings_renter ON bookings (renter_id);
+
+-- the last line of defense against double booking. Even if the app code
+-- had a bug (or two requests raced), SQLite refuses a second active booking
+-- with overlapping dates on the same car.
+-- Two ranges overlap when each one starts before the other ends.
+CREATE TRIGGER bookings_no_overlap_insert
+BEFORE INSERT ON bookings
+WHEN NEW.status IN ('pending', 'confirmed')
+BEGIN
+    SELECT RAISE(ABORT, 'car is already booked for those dates')
+    WHERE EXISTS (
+        SELECT 1 FROM bookings b
+        WHERE b.car_id = NEW.car_id
+          AND b.status IN ('pending', 'confirmed')
+          AND b.start_date < NEW.end_date
+          AND NEW.start_date < b.end_date
+    );
+END;
+
+-- same check on updates, so flipping an old declined row back to active can't sneak around it
+CREATE TRIGGER bookings_no_overlap_update
+BEFORE UPDATE OF status, start_date, end_date, car_id ON bookings
+WHEN NEW.status IN ('pending', 'confirmed')
+BEGIN
+    SELECT RAISE(ABORT, 'car is already booked for those dates')
+    WHERE EXISTS (
+        SELECT 1 FROM bookings b
+        WHERE b.car_id = NEW.car_id
+          AND b.id != NEW.id
+          AND b.status IN ('pending', 'confirmed')
+          AND b.start_date < NEW.end_date
+          AND NEW.start_date < b.end_date
+    );
+END;

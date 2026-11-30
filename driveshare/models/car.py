@@ -87,7 +87,8 @@ def search(location=None, start=None, end=None, vehicle_type=None, max_price_cen
     """Cars matching whatever filters were given. Any filter left as None is skipped.
 
     With dates, the car needs one availability range that covers the whole
-    trip. Two ranges that happen to touch don't count, which keeps it simple.
+    trip (two ranges that happen to touch don't count, to keep it simple), and
+    no active booking overlapping it.
     """
     sql = f"{_CAR_SELECT} WHERE 1 = 1"
     params = []
@@ -105,6 +106,18 @@ def search(location=None, start=None, end=None, vehicle_type=None, max_price_cen
             " AND EXISTS (SELECT 1 FROM car_availability a"
             " WHERE a.car_id = cars.id AND a.start_date <= ? AND a.end_date >= ?)"
         )
-        params += [start.isoformat(), end.isoformat()]
+        sql += (
+            " AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.car_id = cars.id"
+            " AND b.status IN ('pending', 'confirmed') AND b.start_date < ? AND ? < b.end_date)"
+        )
+        params += [start.isoformat(), end.isoformat(), end.isoformat(), start.isoformat()]
     sql += " ORDER BY cars.daily_price_cents, cars.id"
     return get_db().execute(sql, params).fetchall()
+
+
+def is_covered_by_availability(car_id, start, end):
+    """True if one of the owner's availability ranges covers the whole trip."""
+    return get_db().execute(
+        "SELECT 1 FROM car_availability WHERE car_id = ? AND start_date <= ? AND end_date >= ? LIMIT 1",
+        (car_id, start.isoformat(), end.isoformat()),
+    ).fetchone() is not None
